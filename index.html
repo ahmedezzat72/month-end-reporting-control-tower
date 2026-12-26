@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#23235c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>برج متابعة تقارير نهاية الشهر — Month-End Reporting Control Tower (SAMPLE)</title>
+<meta name="description" content="Arabic RTL month-end reporting control tower: task checklist, branch reporting calendar, journal readiness queue, trial-balance movement review, P&L variance explanations, open items and evidence tracking. Fictional SAMPLE data only.">
+<style>
+:root{--indigo:#23235c;--indigo2:#34348a;--gold:#c9a227;--gold2:#e8c95a;--bg:#f4f3fb;--card:#fff;--ink:#1c1c38;--muted:#5b5b7d;--line:#dcd9f2;--bad:#b3261e;--warn:#9a6a00;--ok:#1e7a3c;--radius:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;
+padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.wrap{max-width:1440px;margin:0 auto;padding:16px}
+header.hero{background:linear-gradient(135deg,var(--indigo),var(--indigo2) 60%,#4a3f8f);color:#fff;border-bottom:4px solid var(--gold);border-radius:0 0 20px 20px;padding:26px 16px 20px}
+.hero .wrap{padding:0}
+.hero h1{margin:0 0 6px;font-size:clamp(22px,4vw,36px);line-height:1.3}
+.hero p{margin:4px 0;color:#e6e4ff;max-width:900px}
+.badge{display:inline-block;background:var(--gold);color:#23235c;font-weight:700;border-radius:999px;padding:2px 12px;font-size:13px;margin-inline-start:6px;vertical-align:middle}
+.sample{background:#fff7dd;border:1px solid var(--gold);border-radius:var(--radius);padding:10px 14px;margin:14px 0;font-weight:600}
+.toolbar,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:14px 0;box-shadow:0 1px 4px rgba(35,35,92,.07)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px;font-weight:600}
+input,select,textarea{width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+button{min-height:44px;min-width:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--indigo);background:var(--indigo);color:#fff;font-size:15px;cursor:pointer;font-family:inherit}
+button.ghost{background:#fff;color:var(--indigo)}
+button.gold{background:var(--gold);border-color:var(--gold);color:#23235c;font-weight:700}
+button.small{min-height:44px;padding:6px 10px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--indigo2);border-radius:var(--radius);padding:12px;min-width:0}
+.kpi.gold{border-top-color:var(--gold)}
+.kpi .v{font-size:clamp(20px,3vw,30px);font-weight:800;color:var(--indigo);white-space:nowrap}
+.kpi .l{font-size:13px;color:var(--muted);font-weight:600}
+.kpi .v.bad{color:var(--bad)} .kpi .v.ok{color:var(--ok)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+h2{color:var(--indigo);font-size:20px;margin:4px 0 10px}
+h3{color:var(--indigo);margin:4px 0 8px;font-size:16px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar-track{background:#e9e7f8;border-radius:999px;height:16px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--indigo2),var(--gold));border-radius:999px;min-width:0}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;overflow-wrap:anywhere}
+th{background:var(--indigo);color:#fff;white-space:nowrap;position:sticky;top:0}
+tr:nth-child(even) td{background:#faf9ff}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-ok{background:#e2f4e7;color:var(--ok)} .p-bad{background:#fde7e5;color:var(--bad)}
+.p-warn{background:#fff2cf;color:var(--warn)} .p-info{background:#e6e4ff;color:var(--indigo)}
+.attn{list-style:none;margin:0;padding:0}
+.attn li{padding:8px 10px;border-inline-start:4px solid var(--gold);background:#fffaf0;border-radius:8px;margin:6px 0;overflow-wrap:anywhere}
+.attn li.bad{border-inline-start-color:var(--bad);background:#fff3f2}
+.checks{list-style:none;margin:0;padding:0;font-size:14px}
+.checks li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.sect-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+dialog{border:none;border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%}
+dialog::backdrop{background:rgba(20,20,50,.55)}
+.modal-body{padding:18px;max-height:86vh;overflow:auto}
+.modal-body .field{margin-bottom:10px}
+footer{color:var(--muted);font-size:14px;padding:18px 16px 30px;text-align:center}
+footer a{color:var(--indigo2);font-weight:700}
+@media (max-width:1024px){.grid2{grid-template-columns:1fr}}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}}
+@media (max-width:768px){.wrap{padding:10px}table{min-width:560px}}
+@media (max-width:390px){.kpis{grid-template-columns:1fr 1fr}.bar-row{grid-template-columns:88px 1fr 52px;font-size:13px}button{padding:9px 12px}}
+@media (max-width:340px){.kpis{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.hero h1{font-size:21px}}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ body{background:#fff}
+ .toolbar,.actions,button,dialog{display:none!important}
+ .card,.kpi{box-shadow:none;break-inside:avoid}
+ .tblwrap{overflow:visible} table{min-width:0;font-size:11px}
+ header.hero{border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<h1>برج متابعة تقارير نهاية الشهر<span class="badge">SAMPLE</span></h1>
+<p>لوحة تحكم وتنسيق ومراجعة لتقارير نهاية الشهر: مهام بمسؤول وموعد وحالة وعائق، تقويم تقارير الفروع،
+قائمة جاهزية القيود (حالة فقط)، مراجعة حركة ميزان المراجعة، تفسير تباينات الأرباح والخسائر،
+البنود المفتوحة، وقائمة الأدلة والمستندات — مع نسبة جاهزية وقائمة انتباه للمتأخر والمحظور.</p>
+<p>أداة متابعة تقارير وتعلم صمّمها محاسب بمساعدة الذكاء الاصطناعي (accountant-designed, AI-assisted).
+لا تدّعي ملكية إقفال الشهر بالكامل، وليست بديلًا عن مراجعة محاسب مختص لبيانات حقيقية.</p>
+</div></header>
+<main class="wrap">
+<div class="sample">⚠ كل الأسماء والأرقام بيانات SAMPLE خيالية للعرض والتعلم فقط — لا تُدخل بيانات شركة حقيقية في هذا العرض العام.
+الفترة: <span id="period-label"></span> · اليوم المرجعي: <span id="asof-label"></span></div>
+
+<section class="toolbar" aria-label="الفلاتر والأدوات">
+<div class="filters">
+<div><label for="f-search">بحث</label><input id="f-search" type="search" placeholder="ابحث في كل الجداول…"></div>
+<div><label for="f-branch">الفرع</label><select id="f-branch"></select></div>
+<div><label for="f-owner">المسؤول (المهام)</label><select id="f-owner"></select></div>
+<div><label for="f-status">حالة المهمة</label><select id="f-status"></select></div>
+<div><label for="f-asof">اليوم المرجعي (0 = آخر يوم بالشهر)</label><input id="f-asof" type="number" step="1"></div>
+<div><label for="f-threshold">حد التنبيه للحركة %</label><input id="f-threshold" type="number" step="1" min="0"></div>
+<div><label for="f-materiality">حد الأهمية (جنيه)</label><input id="f-materiality" type="number" step="500" min="0"></div>
+</div>
+<div class="actions">
+<button id="btn-export" type="button">تصدير المهام CSV</button>
+<button id="btn-import" type="button" class="ghost">استيراد مهام CSV</button>
+<input id="file-import" type="file" accept=".csv,text/csv" hidden>
+<button id="btn-print" type="button" class="ghost">طباعة / PDF</button>
+<button id="btn-reset" type="button" class="gold">استعادة بيانات SAMPLE</button>
+<button id="btn-clear" type="button" class="ghost">مسح كل البيانات</button>
+</div>
+<p style="color:var(--muted);font-size:13px;margin:8px 0 0">تُحفظ تعديلاتك في متصفحك فقط (localStorage) ولا تُرسل لأي خادم. الفلاتر تحدّث المؤشرات والرسوم والجداول معًا.</p>
+</section>
+
+<section class="kpis" id="kpis" aria-label="المؤشرات"></section>
+
+<div class="grid2">
+<section class="card"><h2>جاهزية التقارير حسب الفرع</h2><div id="chart-branch"></div>
+<h3 style="margin-top:14px">حالات المهام</h3><div id="chart-status"></div></section>
+<section class="card"><h2>قائمة الانتباه — متأخر / محظور / بلا تفسير</h2><ul class="attn" id="attention"></ul></section>
+</div>
+
+<section class="card"><div class="sect-head"><h2>١) قائمة مهام تقارير نهاية الشهر</h2>
+<button type="button" class="small" data-add="tasks">+ إضافة مهمة</button></div>
+<div class="tblwrap"><table id="tbl-tasks"></table></div></section>
+
+<section class="card"><div class="sect-head"><h2>٢) تقويم تقارير الفروع</h2>
+<button type="button" class="small" data-add="calendar">+ إضافة تقرير</button></div>
+<div class="tblwrap"><table id="tbl-calendar"></table></div></section>
+
+<section class="card"><div class="sect-head"><h2>٣) قائمة جاهزية القيود (حالة فقط — لا محرك ترحيل)</h2>
+<button type="button" class="small" data-add="journals">+ إضافة قيد</button></div>
+<div class="tblwrap"><table id="tbl-journals"></table></div></section>
+
+<section class="card"><div class="sect-head"><h2>٤) مراجعة حركة ميزان المراجعة</h2>
+<button type="button" class="small" data-add="tb">+ إضافة حساب</button></div>
+<div class="tblwrap"><table id="tbl-tb"></table></div></section>
+
+<section class="card"><div class="sect-head"><h2>٥) متابعة تفسير تباينات الأرباح والخسائر (P&amp;L)</h2>
+<button type="button" class="small" data-add="pnl">+ إضافة سطر</button></div>
+<div class="tblwrap"><table id="tbl-pnl"></table></div></section>
+
+<section class="card"><div class="sect-head"><h2>٦) البنود المفتوحة: مستحقات ومقدمات ومعلّقات</h2>
+<button type="button" class="small" data-add="openItems">+ إضافة بند</button></div>
+<div class="tblwrap"><table id="tbl-open"></table></div></section>
+
+<section class="card"><div class="sect-head"><h2>٧) قائمة الأدلة والمستندات</h2>
+<button type="button" class="small" data-add="evidence">+ إضافة مستند</button></div>
+<div class="tblwrap"><table id="tbl-evidence"></table></div></section>
+
+<section class="card"><h2>فحوص صفرية حية (Zero-difference checks)</h2><ul class="checks" id="checks"></ul></section>
+</main>
+
+<dialog id="modal"><div class="modal-body">
+<h2 id="modal-title"></h2>
+<div id="modal-fields"></div>
+<div class="actions">
+<button id="modal-save" type="button" class="gold">حفظ</button>
+<button id="modal-cancel" type="button" class="ghost">إلغاء</button>
+</div></div></dialog>
+
+<footer>
+برج متابعة تقارير نهاية الشهر — مشروع SAMPLE تعليمي بواسطة <strong>Ahmed Ezzat Ahmed</strong> ·
+<a href="https://ahmedezzat72.github.io/">المعرض (Portfolio)</a> ·
+<a href="https://github.com/ahmedezzat72">GitHub</a><br>
+Cairo &amp; Remote · بيانات خيالية فقط · AI-assisted demo
+</footer>
+
+<script>
+"use strict";
+const SEED = {"period": "ديسمبر 2026 (SAMPLE)", "asOfDay": 1, "thresholdPct": 15, "materiality": 10000, "tasks": [{"id": "T01", "title": "تجميع مبيعات وتحصيلات الفرع اليومية", "branch": "فرع الشمال", "owner": "محاسب الفرع", "category": "إيرادات", "dueDay": 0, "status": "مكتملة", "weight": 3, "blocker": "", "evidence": "كشف مبيعات وتحصيلات"}, {"id": "T02", "title": "تجميع مبيعات وتحصيلات الفرع اليومية", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "category": "إيرادات", "dueDay": 0, "status": "مكتملة", "weight": 3, "blocker": "", "evidence": "كشف مبيعات وتحصيلات"}, {"id": "T03", "title": "تجميع مبيعات وتحصيلات الفرع اليومية", "branch": "فرع الوسط", "owner": "محاسب الفرع", "category": "إيرادات", "dueDay": 0, "status": "قيد التنفيذ", "weight": 3, "blocker": "تأخر كشف تحصيلات يوم أخير", "evidence": "كشف مبيعات وتحصيلات"}, {"id": "T04", "title": "مراجعة فروق النقدية اليومية ومتابعتها", "branch": "فرع الشمال", "owner": "محاسب الفرع", "category": "نقدية", "dueDay": 0, "status": "مكتملة", "weight": 2, "blocker": "", "evidence": "محضر عدّ نقدية"}, {"id": "T05", "title": "مراجعة فروق النقدية اليومية ومتابعتها", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "category": "نقدية", "dueDay": 0, "status": "محظورة", "weight": 2, "blocker": "فرق نقدية بلا تفسير مكتوب", "evidence": "محضر عدّ نقدية"}, {"id": "T06", "title": "جرد مخزون نهاية الشهر مع أمين المخزن", "branch": "فرع الشمال", "owner": "محاسب + أمين مخزن", "category": "مخزون", "dueDay": 0, "status": "مكتملة", "weight": 3, "blocker": "", "evidence": "كشوف جرد موقعة"}, {"id": "T07", "title": "جرد مخزون نهاية الشهر مع أمين المخزن", "branch": "فرع الجنوب", "owner": "محاسب + أمين مخزن", "category": "مخزون", "dueDay": 1, "status": "قيد التنفيذ", "weight": 3, "blocker": "", "evidence": "كشوف جرد موقعة"}, {"id": "T08", "title": "جرد مخزون نهاية الشهر مع أمين المخزن", "branch": "فرع الوسط", "owner": "محاسب + أمين مخزن", "category": "مخزون", "dueDay": 1, "status": "لم تبدأ", "weight": 3, "blocker": "", "evidence": "كشوف جرد موقعة"}, {"id": "T09", "title": "مراجعة عمولات منصات التوصيل والدفع", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "إيرادات", "dueDay": 2, "status": "قيد التنفيذ", "weight": 2, "blocker": "", "evidence": "كشوف عمولات المنصات"}, {"id": "T10", "title": "تجميع السلف والخصومات الشهرية", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "أفراد", "dueDay": 1, "status": "مكتملة", "weight": 2, "blocker": "", "evidence": "كشف سلف وخصومات"}, {"id": "T11", "title": "مراجعة حركة ميزان المراجعة والتفسيرات", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "مراجعة", "dueDay": 3, "status": "لم تبدأ", "weight": 3, "blocker": "", "evidence": "ميزان مراجعة + تفسيرات"}, {"id": "T12", "title": "تجهيز قائمة أرباح وخسائر لكل فرع", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "تقارير", "dueDay": 4, "status": "لم تبدأ", "weight": 3, "blocker": "", "evidence": "P&L لكل فرع"}, {"id": "T13", "title": "تفسير تباينات الأرباح والخسائر الكبيرة", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "مراجعة", "dueDay": 4, "status": "لم تبدأ", "weight": 2, "blocker": "", "evidence": "مذكرة تفسير تباينات"}, {"id": "T14", "title": "متابعة البنود المعلقة والمستحقات والمقدمات", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "بنود مفتوحة", "dueDay": 2, "status": "قيد التنفيذ", "weight": 2, "blocker": "", "evidence": "قائمة بنود مفتوحة"}, {"id": "T15", "title": "أرشفة مستندات وأدلة الشهر", "branch": "الإدارة المالية", "owner": "مساعد محاسب", "category": "أدلة", "dueDay": 5, "status": "لم تبدأ", "weight": 1, "blocker": "", "evidence": "فهرس أدلة"}, {"id": "T16", "title": "مطابقة كشوف البنك الشهرية (متابعة فقط)", "branch": "الإدارة المالية", "owner": "محاسب الخزينة", "category": "بنوك", "dueDay": 2, "status": "محظورة", "weight": 2, "blocker": "كشف بنك فرع الجنوب لم يصل", "evidence": "كشوف بنك"}, {"id": "T17", "title": "مراجعة قيود التسوية قبل الترحيل", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "قيود", "dueDay": 3, "status": "قيد التنفيذ", "weight": 2, "blocker": "", "evidence": "قائمة قيود مراجعة"}, {"id": "T18", "title": "إرسال حزمة تقارير الشهر للإدارة", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "تقارير", "dueDay": 5, "status": "لم تبدأ", "weight": 2, "blocker": "", "evidence": "حزمة تقارير نهائية"}], "calendar": [{"id": "C01", "branch": "فرع الشمال", "report": "تقرير مبيعات وتحصيلات الشهر", "dueDay": 0, "status": "تم التسليم", "submittedDay": 0}, {"id": "C02", "branch": "فرع الجنوب", "report": "تقرير مبيعات وتحصيلات الشهر", "dueDay": 0, "status": "تم التسليم", "submittedDay": 1}, {"id": "C03", "branch": "فرع الوسط", "report": "تقرير مبيعات وتحصيلات الشهر", "dueDay": 0, "status": "متأخر", "submittedDay": null}, {"id": "C04", "branch": "فرع الشمال", "report": "كشوف جرد نهاية الشهر", "dueDay": 1, "status": "تم التسليم", "submittedDay": 1}, {"id": "C05", "branch": "فرع الجنوب", "report": "كشوف جرد نهاية الشهر", "dueDay": 1, "status": "قيد الإعداد", "submittedDay": null}, {"id": "C06", "branch": "فرع الوسط", "report": "كشوف جرد نهاية الشهر", "dueDay": 1, "status": "لم يبدأ", "submittedDay": null}, {"id": "C07", "branch": "فرع الشمال", "report": "كشف سلف وخصومات الفرع", "dueDay": 1, "status": "تم التسليم", "submittedDay": 0}, {"id": "C08", "branch": "فرع الجنوب", "report": "كشف سلف وخصومات الفرع", "dueDay": 1, "status": "تم التسليم", "submittedDay": 1}, {"id": "C09", "branch": "فرع الوسط", "report": "كشف سلف وخصومات الفرع", "dueDay": 1, "status": "قيد الإعداد", "submittedDay": null}], "journals": [{"id": "J01", "ref": "JV-1201", "description": "تسوية مصروفات مستحقة — مرافق", "branch": "الإدارة المالية", "debit": 18500, "credit": 18500, "status": "مُرحّلة", "preparer": "مساعد محاسب", "reviewer": "محاسب التقارير", "dueDay": 2}, {"id": "J02", "ref": "JV-1202", "description": "إطفاء جزء من مصروفات مقدمة", "branch": "الإدارة المالية", "debit": 9200, "credit": 9200, "status": "تمت مراجعتها", "preparer": "مساعد محاسب", "reviewer": "محاسب التقارير", "dueDay": 2}, {"id": "J03", "ref": "JV-1203", "description": "تسوية عمولات منصات توصيل", "branch": "فرع الشمال", "debit": 14750, "credit": 14750, "status": "مُرحّلة", "preparer": "محاسب الفرع", "reviewer": "محاسب التقارير", "dueDay": 1}, {"id": "J04", "ref": "JV-1204", "description": "تسوية فروق جرد مخزون", "branch": "فرع الشمال", "debit": 6300, "credit": 6300, "status": "تمت مراجعتها", "preparer": "محاسب الفرع", "reviewer": "محاسب التقارير", "dueDay": 3}, {"id": "J05", "ref": "JV-1205", "description": "مستحقات صيانة دورية", "branch": "فرع الجنوب", "debit": 11200, "credit": 11200, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 3}, {"id": "J06", "ref": "JV-1206", "description": "تسوية سلف موظفين على الرواتب", "branch": "الإدارة المالية", "debit": 27800, "credit": 27800, "status": "مُرحّلة", "preparer": "محاسب التقارير", "reviewer": "مدير مالي", "dueDay": 1}, {"id": "J07", "ref": "JV-1207", "description": "إيرادات مستحقة — خدمات", "branch": "فرع الوسط", "debit": 8400, "credit": 8400, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 3}, {"id": "J08", "ref": "JV-1208", "description": "تسوية تأمين مقدم", "branch": "الإدارة المالية", "debit": 4500, "credit": 4500, "status": "تمت مراجعتها", "preparer": "مساعد محاسب", "reviewer": "محاسب التقارير", "dueDay": 2}, {"id": "J09", "ref": "JV-1209", "description": "مخصص مصروفات تشغيل", "branch": "فرع الجنوب", "debit": 15900, "credit": 15900, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 4}, {"id": "J10", "ref": "JV-1210", "description": "تسوية تحصيلات بطاقات معلقة", "branch": "فرع الوسط", "debit": 22100, "credit": 21900, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 2}], "tb": [{"account": "نقدية بالخزينة", "branch": "مجمع الفروع", "prior": 96400, "current": 88250, "explanation": "سداد موردين آخر الشهر"}, {"account": "بنوك — حسابات جارية", "branch": "مجمع الفروع", "prior": 412300, "current": 468900, "explanation": ""}, {"account": "عملاء ومنصات توصيل", "branch": "مجمع الفروع", "prior": 58700, "current": 91300, "explanation": ""}, {"account": "مخزون مواد وخامات", "branch": "مجمع الفروع", "prior": 143800, "current": 128400, "explanation": "استهلاك موسمي أعلى"}, {"account": "مصروفات مقدمة", "branch": "مجمع الفروع", "prior": 27600, "current": 18400, "explanation": "إطفاء شهري منتظم"}, {"account": "موردون", "branch": "مجمع الفروع", "prior": 176500, "current": 231800, "explanation": ""}, {"account": "مصروفات مستحقة", "branch": "مجمع الفروع", "prior": 32100, "current": 48900, "explanation": "مرافق وصيانة مستحقة"}, {"account": "سلف موظفين", "branch": "مجمع الفروع", "prior": 19800, "current": 12400, "explanation": "خصم سلف من رواتب الشهر"}, {"account": "إيرادات مبيعات", "branch": "مجمع الفروع", "prior": 842000, "current": 918500, "explanation": "نمو مبيعات فرع الشمال"}, {"account": "تكلفة مواد مستهلكة", "branch": "مجمع الفروع", "prior": 286400, "current": 341900, "explanation": ""}, {"account": "مصروفات تشغيل", "branch": "مجمع الفروع", "prior": 198700, "current": 207300, "explanation": ""}, {"account": "عمولات منصات وبنوك", "branch": "مجمع الفروع", "prior": 31200, "current": 39850, "explanation": ""}], "pnl": [{"line": "إيرادات المبيعات", "branch": "فرع الشمال", "budget": 340000, "actual": 371200, "owner": "محاسب التقارير", "explanation": "حملة موسمية ناجحة", "status": "تم التفسير"}, {"line": "إيرادات المبيعات", "branch": "فرع الجنوب", "budget": 295000, "actual": 281400, "owner": "محاسب التقارير", "explanation": "", "status": "بانتظار التفسير"}, {"line": "إيرادات المبيعات", "branch": "فرع الوسط", "budget": 260000, "actual": 265900, "owner": "محاسب التقارير", "explanation": "ضمن النطاق المقبول", "status": "تم التفسير"}, {"line": "تكلفة المواد", "branch": "فرع الشمال", "budget": 108800, "actual": 126500, "owner": "محاسب الفرع", "explanation": "", "status": "بانتظار التفسير"}, {"line": "تكلفة المواد", "branch": "فرع الجنوب", "budget": 94400, "actual": 101200, "owner": "محاسب الفرع", "explanation": "ارتفاع أسعار خامات", "status": "تم التفسير"}, {"line": "تكلفة المواد", "branch": "فرع الوسط", "budget": 83200, "actual": 114200, "owner": "محاسب الفرع", "explanation": "", "status": "بانتظار التفسير"}, {"line": "مصروفات تشغيل", "branch": "مجمع الفروع", "budget": 195000, "actual": 207300, "owner": "محاسب التقارير", "explanation": "صيانة طارئة", "status": "تم التفسير"}, {"line": "عمولات منصات وبنوك", "branch": "مجمع الفروع", "budget": 32000, "actual": 39850, "owner": "محاسب التقارير", "explanation": "", "status": "بانتظار التفسير"}], "openItems": [{"id": "O01", "type": "مستحق", "description": "فاتورة مرافق مستحقة لم تصل بعد", "branch": "فرع الجنوب", "amount": 7400, "owner": "محاسب الفرع", "dueDay": 2, "status": "مفتوح", "ageDays": 6}, {"id": "O02", "type": "مستحق", "description": "مستحقات صيانة دورية", "branch": "فرع الجنوب", "amount": 11200, "owner": "محاسب الفرع", "dueDay": 3, "status": "مفتوح", "ageDays": 12}, {"id": "O03", "type": "مقدم", "description": "تأمين مقدم يُطفأ شهريًا", "branch": "الإدارة المالية", "amount": 13500, "owner": "مساعد محاسب", "dueDay": 2, "status": "قيد المتابعة", "ageDays": 45}, {"id": "O04", "type": "مقدم", "description": "إيجار مقدم — ربع سنوي", "branch": "فرع الشمال", "amount": 36000, "owner": "محاسب التقارير", "dueDay": 2, "status": "قيد المتابعة", "ageDays": 30}, {"id": "O05", "type": "معلّق", "description": "تحصيلات بطاقات معلقة بالبنك", "branch": "فرع الوسط", "amount": 22100, "owner": "محاسب الخزينة", "dueDay": 1, "status": "مفتوح", "ageDays": 4}, {"id": "O06", "type": "معلّق", "description": "فرق نقدية قيد التحقق", "branch": "فرع الجنوب", "amount": 1350, "owner": "محاسب الفرع", "dueDay": 0, "status": "مفتوح", "ageDays": 2}, {"id": "O07", "type": "مستحق", "description": "عمولات منصات مستحقة", "branch": "الإدارة المالية", "amount": 9800, "owner": "محاسب التقارير", "dueDay": 2, "status": "قيد المتابعة", "ageDays": 8}, {"id": "O08", "type": "معلّق", "description": "شيك مورد لم يُصرف بعد", "branch": "الإدارة المالية", "amount": 15400, "owner": "محاسب الخزينة", "dueDay": 4, "status": "قيد المتابعة", "ageDays": 15}], "evidence": [{"id": "E01", "document": "كشف مبيعات وتحصيلات — فرع الشمال", "branch": "فرع الشمال", "status": "مستلم", "owner": "محاسب الفرع", "linkedTask": "T01"}, {"id": "E02", "document": "كشف مبيعات وتحصيلات — فرع الجنوب", "branch": "فرع الجنوب", "status": "مستلم", "owner": "محاسب الفرع", "linkedTask": "T02"}, {"id": "E03", "document": "كشف مبيعات وتحصيلات — فرع الوسط", "branch": "فرع الوسط", "status": "ناقص", "owner": "محاسب الفرع", "linkedTask": "T03"}, {"id": "E04", "document": "محاضر عدّ نقدية الفروع", "branch": "مجمع الفروع", "status": "قيد المراجعة", "owner": "محاسب الخزينة", "linkedTask": "T04"}, {"id": "E05", "document": "كشوف جرد موقعة — فرع الشمال", "branch": "فرع الشمال", "status": "مستلم", "owner": "أمين مخزن", "linkedTask": "T06"}, {"id": "E06", "document": "كشوف جرد موقعة — فرع الجنوب", "branch": "فرع الجنوب", "status": "قيد المراجعة", "owner": "أمين مخزن", "linkedTask": "T07"}, {"id": "E07", "document": "كشوف جرد موقعة — فرع الوسط", "branch": "فرع الوسط", "status": "ناقص", "owner": "أمين مخزن", "linkedTask": "T08"}, {"id": "E08", "document": "كشوف عمولات المنصات", "branch": "الإدارة المالية", "status": "قيد المراجعة", "owner": "محاسب التقارير", "linkedTask": "T09"}, {"id": "E09", "document": "كشف سلف وخصومات الشهر", "branch": "الإدارة المالية", "status": "مستلم", "owner": "محاسب التقارير", "linkedTask": "T10"}, {"id": "E10", "document": "كشوف بنك الشهر", "branch": "الإدارة المالية", "status": "ناقص", "owner": "محاسب الخزينة", "linkedTask": "T16"}]};
+const KEY = "month-end-reporting-control-tower-v1";
+const TASK_STATUSES = ["لم تبدأ", "قيد التنفيذ", "مكتملة", "محظورة"];
+const JOURNAL_STATUSES = ["مسودة", "تمت مراجعتها", "مُرحّلة"];
+
+function pctChange(prior, current) {
+  if (!prior) return current ? 100 : 0;
+  return (current - prior) / Math.abs(prior) * 100;
+}
+function isFlagged(prior, current, thresholdPct, materiality) {
+  return Math.abs(pctChange(prior, current)) >= thresholdPct &&
+         Math.abs(current - prior) >= materiality;
+}
+function computeKPIs(d) {
+  const asOf = d.asOfDay;
+  const totW = d.tasks.reduce((s, t) => s + (+t.weight || 0), 0);
+  const doneW = d.tasks.filter(t => t.status === "مكتملة")
+                       .reduce((s, t) => s + (+t.weight || 0), 0);
+  const overdue = d.tasks.filter(t => +t.dueDay < asOf && t.status !== "مكتملة");
+  const blocked = d.tasks.filter(t => t.status === "محظورة");
+  const tbFlagged = d.tb.filter(r => isFlagged(+r.prior, +r.current, d.thresholdPct, d.materiality));
+  const tbUnexplained = tbFlagged.filter(r => !String(r.explanation || "").trim());
+  const pnlUnexplained = d.pnl.filter(r =>
+    isFlagged(+r.budget, +r.actual, d.thresholdPct, d.materiality) &&
+    !String(r.explanation || "").trim());
+  const unbalanced = d.journals.filter(j => Math.abs(+j.debit - +j.credit) > 0.005);
+  const openOverdue = d.openItems.filter(o => +o.dueDay < asOf && o.status !== "مغلق");
+  const evMissing = d.evidence.filter(e => e.status === "ناقص");
+  const calSubmitted = d.calendar.filter(c => c.status === "تم التسليم");
+  const calOnTime = calSubmitted.filter(c => c.submittedDay !== null && c.submittedDay !== "" &&
+                                             +c.submittedDay <= +c.dueDay);
+  return {
+    readinessPct: totW ? doneW / totW * 100 : 0,
+    doneWeight: doneW, totalWeight: totW,
+    tasksTotal: d.tasks.length,
+    tasksDone: d.tasks.filter(t => t.status === "مكتملة").length,
+    overdue: overdue.length, blocked: blocked.length,
+    journalsTotal: d.journals.length,
+    jPosted: d.journals.filter(j => j.status === "مُرحّلة").length,
+    jReviewed: d.journals.filter(j => j.status === "تمت مراجعتها").length,
+    jDraft: d.journals.filter(j => j.status === "مسودة").length,
+    jUnbalanced: unbalanced.length,
+    tbFlagged: tbFlagged.length, tbUnexplained: tbUnexplained.length,
+    pnlUnexplained: pnlUnexplained.length,
+    openAmount: d.openItems.filter(o => o.status !== "مغلق")
+                           .reduce((s, o) => s + (+o.amount || 0), 0),
+    openOverdue: openOverdue.length,
+    evidenceMissing: evMissing.length,
+    evidenceReceived: d.evidence.filter(e => e.status === "مستلم").length,
+    evidenceTotal: d.evidence.length,
+    calSubmitted: calSubmitted.length, calTotal: d.calendar.length,
+    calOnTimePct: d.calendar.length ? calOnTime.length / d.calendar.length * 100 : 0,
+    attention: overdue.length + blocked.length + tbUnexplained.length +
+               pnlUnexplained.length + evMissing.length + unbalanced.length
+  };
+}
+function zeroChecks(d, k) {
+  const statusSum = TASK_STATUSES.reduce((s, st) =>
+    s + d.tasks.filter(t => t.status === st).length, 0);
+  const journalSum = k.jPosted + k.jReviewed + k.jDraft;
+  const branchW = {};
+  d.tasks.forEach(t => { branchW[t.branch] = (branchW[t.branch] || 0) + (+t.weight || 0); });
+  const branchTotal = Object.values(branchW).reduce((s, v) => s + v, 0);
+  const evSum = ["مستلم", "ناقص", "قيد المراجعة"].reduce((s, st) =>
+    s + d.evidence.filter(e => e.status === st).length, 0);
+  return [
+    ["مجموع حالات المهام − إجمالي المهام", statusSum - k.tasksTotal],
+    ["قيود (مُرحّلة+مراجعة+مسودة) − إجمالي القيود", journalSum - k.journalsTotal],
+    ["مجموع أوزان الفروع − الوزن الكلي للجاهزية", branchTotal - k.totalWeight],
+    ["مجموع حالات الأدلة − إجمالي الأدلة", evSum - k.evidenceTotal],
+    ["قيود غير متوازنة (يجب أن تكون صفرًا قبل الترحيل)", k.jUnbalanced]
+  ];
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { SEED, computeKPIs, zeroChecks, pctChange, isFlagged };
+}
+
+if (typeof document !== "undefined") {
+let data = load();
+let filters = { search: "", branch: "الكل", owner: "الكل", status: "الكل" };
+let editing = null; // {entity, index|null}
+
+const SCHEMAS = {
+  tasks: { title: "مهمة", fields: [
+    ["id", "الكود", "text"], ["title", "المهمة", "text"], ["branch", "الفرع", "text"],
+    ["owner", "المسؤول", "text"], ["category", "التصنيف", "text"],
+    ["dueDay", "يوم الاستحقاق (0=آخر يوم)", "number"],
+    ["status", "الحالة", "select", TASK_STATUSES],
+    ["weight", "الوزن في الجاهزية", "number"], ["blocker", "العائق", "text"],
+    ["evidence", "الدليل المطلوب", "text"]] },
+  calendar: { title: "تقرير فرع", fields: [
+    ["id", "الكود", "text"], ["branch", "الفرع", "text"], ["report", "التقرير", "text"],
+    ["dueDay", "يوم الاستحقاق", "number"],
+    ["status", "الحالة", "select", ["لم يبدأ", "قيد الإعداد", "تم التسليم", "متأخر"]],
+    ["submittedDay", "يوم التسليم (فارغ إن لم يُسلَّم)", "number"]] },
+  journals: { title: "قيد", fields: [
+    ["id", "الكود", "text"], ["ref", "المرجع", "text"], ["description", "البيان", "text"],
+    ["branch", "الفرع", "text"], ["debit", "مدين", "number"], ["credit", "دائن", "number"],
+    ["status", "الحالة", "select", JOURNAL_STATUSES],
+    ["preparer", "المُعدّ", "text"], ["reviewer", "المُراجِع", "text"],
+    ["dueDay", "يوم الاستحقاق", "number"]] },
+  tb: { title: "حساب ميزان مراجعة", fields: [
+    ["account", "الحساب", "text"], ["branch", "النطاق", "text"],
+    ["prior", "الشهر السابق", "number"], ["current", "الشهر الحالي", "number"],
+    ["explanation", "التفسير", "text"]] },
+  pnl: { title: "سطر أرباح وخسائر", fields: [
+    ["line", "البند", "text"], ["branch", "الفرع", "text"],
+    ["budget", "الموازنة", "number"], ["actual", "الفعلي", "number"],
+    ["owner", "المسؤول عن التفسير", "text"], ["explanation", "التفسير", "text"],
+    ["status", "الحالة", "select", ["بانتظار التفسير", "تم التفسير"]]] },
+  openItems: { title: "بند مفتوح", fields: [
+    ["id", "الكود", "text"],
+    ["type", "النوع", "select", ["مستحق", "مقدم", "معلّق"]],
+    ["description", "البيان", "text"], ["branch", "الفرع", "text"],
+    ["amount", "المبلغ", "number"], ["owner", "المسؤول", "text"],
+    ["dueDay", "يوم الاستحقاق", "number"],
+    ["status", "الحالة", "select", ["مفتوح", "قيد المتابعة", "مغلق"]],
+    ["ageDays", "العمر بالأيام", "number"]] },
+  evidence: { title: "مستند / دليل", fields: [
+    ["id", "الكود", "text"], ["document", "المستند", "text"], ["branch", "الفرع", "text"],
+    ["status", "الحالة", "select", ["مستلم", "ناقص", "قيد المراجعة"]],
+    ["owner", "المسؤول", "text"], ["linkedTask", "المهمة المرتبطة", "text"]] }
+};
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* fall through to seed */ }
+  return JSON.parse(JSON.stringify(SEED));
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => (+n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const fmtPct = n => (Math.round(n * 10) / 10).toLocaleString("en-US") + "%";
+const dayLabel = d => +d === 0 ? "آخر يوم بالشهر" :
+  (+d > 0 ? "اليوم +" + d + " بعد الشهر" : "قبل نهاية الشهر بـ" + Math.abs(d));
+
+function matches(row) {
+  if (filters.branch !== "الكل" && row.branch !== filters.branch) return false;
+  if (filters.search &&
+      !JSON.stringify(row).toLowerCase().includes(filters.search.toLowerCase())) return false;
+  return true;
+}
+function filtered() {
+  const d = JSON.parse(JSON.stringify(data));
+  d.tasks = d.tasks.filter(t => matches(t) &&
+    (filters.owner === "الكل" || t.owner === filters.owner) &&
+    (filters.status === "الكل" || t.status === filters.status));
+  ["calendar", "journals", "tb", "pnl", "openItems", "evidence"].forEach(k => {
+    d[k] = d[k].filter(matches);
+  });
+  return d;
+}
+function pill(status) {
+  const cls = ["مكتملة", "مُرحّلة", "مستلم", "تم التسليم", "تم التفسير", "مغلق"].includes(status) ? "p-ok"
+    : ["محظورة", "متأخر", "ناقص"].includes(status) ? "p-bad"
+    : ["قيد التنفيذ", "قيد الإعداد", "قيد المراجعة", "قيد المتابعة", "تمت مراجعتها", "بانتظار التفسير"].includes(status) ? "p-warn"
+    : "p-info";
+  return '<span class="pill ' + cls + '">' + esc(status) + "</span>";
+}
+function rowActions(entity, idx) {
+  return '<button type="button" class="small ghost" data-edit="' + entity + ":" + idx + '">تعديل</button> ' +
+         '<button type="button" class="small ghost" data-del="' + entity + ":" + idx + '">حذف</button>';
+}
+function table(id, headers, rowsHtml) {
+  $(id).innerHTML = "<thead><tr>" + headers.map(h => "<th>" + h + "</th>").join("") +
+    "</tr></thead><tbody>" + (rowsHtml || '<tr><td colspan="' + headers.length + '">لا توجد صفوف مطابقة للفلاتر.</td></tr>') + "</tbody>";
+}
+function idxOf(entity, row) { return data[entity].indexOf(row); }
+// filtered() deep-copies, so map back by identity fields for edit/delete
+function origIndex(entity, row) {
+  const key = row.id || row.account || (row.line + "|" + row.branch);
+  return data[entity].findIndex(r =>
+    (r.id || r.account || (r.line + "|" + r.branch)) === key);
+}
+
+function render() {
+  const d = filtered();
+  const k = computeKPIs(d);
+  $("period-label").textContent = data.period;
+  $("asof-label").textContent = dayLabel(data.asOfDay);
+  const cards = [
+    ["جاهزية التقارير", fmtPct(k.readinessPct), "gold", ""],
+    ["مهام مكتملة", k.tasksDone + " / " + k.tasksTotal, "", ""],
+    ["مهام متأخرة", k.overdue, "", k.overdue ? "bad" : "ok"],
+    ["مهام محظورة", k.blocked, "", k.blocked ? "bad" : "ok"],
+    ["قيود مُرحّلة / مراجعة / مسودة", k.jPosted + " / " + k.jReviewed + " / " + k.jDraft, "", ""],
+    ["حركات ميزان بلا تفسير", k.tbUnexplained + " من " + k.tbFlagged + " مُعلَّمة", "", k.tbUnexplained ? "bad" : "ok"],
+    ["تباينات P&L بلا تفسير", k.pnlUnexplained, "", k.pnlUnexplained ? "bad" : "ok"],
+    ["بنود مفتوحة (جنيه)", fmt(k.openAmount), "gold", ""],
+    ["أدلة ناقصة", k.evidenceMissing + " / " + k.evidenceTotal, "", k.evidenceMissing ? "bad" : "ok"],
+    ["تقارير فروع في الموعد", fmtPct(k.calOnTimePct), "", ""]
+  ];
+  $("kpis").innerHTML = cards.map(c =>
+    '<div class="kpi ' + c[2] + '"><div class="v ' + c[3] + '">' + esc(c[1]) +
+    '</div><div class="l">' + esc(c[0]) + "</div></div>").join("");
+
+  // charts
+  const branches = [...new Set(d.tasks.map(t => t.branch))];
+  $("chart-branch").innerHTML = branches.map(b => {
+    const ts = d.tasks.filter(t => t.branch === b);
+    const tw = ts.reduce((s, t) => s + (+t.weight || 0), 0);
+    const dw = ts.filter(t => t.status === "مكتملة").reduce((s, t) => s + (+t.weight || 0), 0);
+    const p = tw ? dw / tw * 100 : 0;
+    return barRow(b, p, fmtPct(p));
+  }).join("") || "<p>لا مهام مطابقة.</p>";
+  $("chart-status").innerHTML = TASK_STATUSES.map(st => {
+    const n = d.tasks.filter(t => t.status === st).length;
+    const p = d.tasks.length ? n / d.tasks.length * 100 : 0;
+    return barRow(st, p, n + " مهمة");
+  }).join("");
+
+  // attention list
+  const attn = [];
+  d.tasks.filter(t => +t.dueDay < d.asOfDay && t.status !== "مكتملة")
+    .forEach(t => attn.push(["bad", "⏰ متأخرة: " + t.title + " — " + t.branch +
+      " (المسؤول: " + t.owner + "، الاستحقاق: " + dayLabel(t.dueDay) + ")"]));
+  d.tasks.filter(t => t.status === "محظورة")
+    .forEach(t => attn.push(["bad", "⛔ محظورة: " + t.title + " — " + t.branch +
+      (t.blocker ? " · العائق: " + t.blocker : "")]));
+  d.journals.filter(j => Math.abs(+j.debit - +j.credit) > 0.005)
+    .forEach(j => attn.push(["bad", "⚖ قيد غير متوازن " + j.ref + ": مدين " + fmt(j.debit) +
+      " ≠ دائن " + fmt(j.credit) + " — لا يُرحَّل قبل التصحيح"]));
+  d.tb.filter(r => isFlagged(+r.prior, +r.current, d.thresholdPct, d.materiality) &&
+                   !String(r.explanation || "").trim())
+    .forEach(r => attn.push(["", "📊 حركة ميزان بلا تفسير: " + r.account + " (" +
+      fmtPct(pctChange(+r.prior, +r.current)) + ")"]));
+  d.pnl.filter(r => isFlagged(+r.budget, +r.actual, d.thresholdPct, d.materiality) &&
+                    !String(r.explanation || "").trim())
+    .forEach(r => attn.push(["", "📈 تباين P&L بلا تفسير: " + r.line + " — " + r.branch +
+      " (المسؤول: " + r.owner + ")"]));
+  d.evidence.filter(e => e.status === "ناقص")
+    .forEach(e => attn.push(["", "🗂 دليل ناقص: " + e.document + " (المسؤول: " + e.owner + ")"]));
+  d.openItems.filter(o => +o.dueDay < d.asOfDay && o.status !== "مغلق")
+    .forEach(o => attn.push(["bad", "📌 بند مفتوح متأخر: " + o.description + " — " +
+      fmt(o.amount) + " جنيه (" + o.owner + ")"]));
+  $("attention").innerHTML = attn.length
+    ? attn.map(a => '<li class="' + a[0] + '">' + esc(a[1]) + "</li>").join("")
+    : '<li>✅ لا عناصر تحتاج انتباهًا ضمن الفلاتر الحالية.</li>';
+
+  // tables
+  table("tbl-tasks", ["الكود", "المهمة", "الفرع", "المسؤول", "التصنيف", "الاستحقاق", "الحالة", "الوزن", "العائق", "الدليل المطلوب", "إجراءات"],
+    d.tasks.map(t => "<tr><td>" + esc(t.id) + "</td><td>" + esc(t.title) + "</td><td>" + esc(t.branch) +
+      "</td><td>" + esc(t.owner) + "</td><td>" + esc(t.category) + "</td><td>" + esc(dayLabel(t.dueDay)) +
+      (+t.dueDay < d.asOfDay && t.status !== "مكتملة" ? ' <span class="pill p-bad">متأخرة</span>' : "") +
+      "</td><td>" + pill(t.status) + '</td><td class="num">' + esc(t.weight) + "</td><td>" + esc(t.blocker || "—") +
+      "</td><td>" + esc(t.evidence) + "</td><td>" + rowActions("tasks", origIndex("tasks", t)) + "</td></tr>").join(""));
+
+  table("tbl-calendar", ["الكود", "الفرع", "التقرير", "الاستحقاق", "الحالة", "يوم التسليم", "في الموعد؟", "إجراءات"],
+    d.calendar.map(c => {
+      const onTime = c.status === "تم التسليم" && c.submittedDay !== null && c.submittedDay !== "" && +c.submittedDay <= +c.dueDay;
+      return "<tr><td>" + esc(c.id) + "</td><td>" + esc(c.branch) + "</td><td>" + esc(c.report) +
+        "</td><td>" + esc(dayLabel(c.dueDay)) + "</td><td>" + pill(c.status) + "</td><td>" +
+        (c.submittedDay === null || c.submittedDay === "" ? "—" : esc(dayLabel(c.submittedDay))) +
+        "</td><td>" + (c.status === "تم التسليم" ? (onTime ? "✅ نعم" : "⚠ متأخر") : "—") +
+        "</td><td>" + rowActions("calendar", origIndex("calendar", c)) + "</td></tr>";
+    }).join(""));
+
+  table("tbl-journals", ["المرجع", "البيان", "الفرع", "مدين", "دائن", "التوازن", "الحالة", "المُعدّ", "المُراجِع", "الاستحقاق", "إجراءات"],
+    d.journals.map(j => {
+      const bal = Math.abs(+j.debit - +j.credit) <= 0.005;
+      return "<tr><td>" + esc(j.ref) + "</td><td>" + esc(j.description) + "</td><td>" + esc(j.branch) +
+        '</td><td class="num">' + fmt(j.debit) + '</td><td class="num">' + fmt(j.credit) + "</td><td>" +
+        (bal ? '<span class="pill p-ok">متوازن</span>' : '<span class="pill p-bad">غير متوازن</span>') +
+        "</td><td>" + pill(j.status) + "</td><td>" + esc(j.preparer) + "</td><td>" + esc(j.reviewer || "—") +
+        "</td><td>" + esc(dayLabel(j.dueDay)) + "</td><td>" + rowActions("journals", origIndex("journals", j)) + "</td></tr>";
+    }).join(""));
+
+  table("tbl-tb", ["الحساب", "النطاق", "الشهر السابق", "الشهر الحالي", "التغير", "التغير %", "تنبيه", "التفسير", "إجراءات"],
+    d.tb.map(r => {
+      const chg = +r.current - +r.prior;
+      const flag = isFlagged(+r.prior, +r.current, d.thresholdPct, d.materiality);
+      const need = flag && !String(r.explanation || "").trim();
+      return "<tr><td>" + esc(r.account) + "</td><td>" + esc(r.branch) +
+        '</td><td class="num">' + fmt(r.prior) + '</td><td class="num">' + fmt(r.current) +
+        '</td><td class="num">' + fmt(chg) + '</td><td class="num">' + fmtPct(pctChange(+r.prior, +r.current)) +
+        "</td><td>" + (need ? '<span class="pill p-bad">تفسير مطلوب</span>'
+                        : flag ? '<span class="pill p-warn">مُعلَّم ومفسَّر</span>' : "—") +
+        "</td><td>" + esc(r.explanation || "—") + "</td><td>" + rowActions("tb", origIndex("tb", r)) + "</td></tr>";
+    }).join(""));
+
+  table("tbl-pnl", ["البند", "الفرع", "الموازنة", "الفعلي", "التباين", "التباين %", "المسؤول", "التفسير", "الحالة", "إجراءات"],
+    d.pnl.map(r => {
+      const varr = +r.actual - +r.budget;
+      const need = isFlagged(+r.budget, +r.actual, d.thresholdPct, d.materiality) &&
+                   !String(r.explanation || "").trim();
+      return "<tr><td>" + esc(r.line) + "</td><td>" + esc(r.branch) +
+        '</td><td class="num">' + fmt(r.budget) + '</td><td class="num">' + fmt(r.actual) +
+        '</td><td class="num">' + fmt(varr) + '</td><td class="num">' + fmtPct(pctChange(+r.budget, +r.actual)) +
+        "</td><td>" + esc(r.owner) + "</td><td>" + esc(r.explanation || (need ? "⚠ تفسير مطلوب" : "—")) +
+        "</td><td>" + pill(r.status) + "</td><td>" + rowActions("pnl", origIndex("pnl", r)) + "</td></tr>";
+    }).join(""));
+
+  table("tbl-open", ["الكود", "النوع", "البيان", "الفرع", "المبلغ", "المسؤول", "الاستحقاق", "الحالة", "العمر (يوم)", "إجراءات"],
+    d.openItems.map(o => "<tr><td>" + esc(o.id) + "</td><td>" + esc(o.type) + "</td><td>" + esc(o.description) +
+      "</td><td>" + esc(o.branch) + '</td><td class="num">' + fmt(o.amount) + "</td><td>" + esc(o.owner) +
+      "</td><td>" + esc(dayLabel(o.dueDay)) +
+      (+o.dueDay < d.asOfDay && o.status !== "مغلق" ? ' <span class="pill p-bad">متأخر</span>' : "") +
+      "</td><td>" + pill(o.status) + '</td><td class="num">' + esc(o.ageDays) + "</td><td>" +
+      rowActions("openItems", origIndex("openItems", o)) + "</td></tr>").join(""));
+
+  table("tbl-evidence", ["الكود", "المستند", "الفرع", "الحالة", "المسؤول", "المهمة المرتبطة", "إجراءات"],
+    d.evidence.map(e => "<tr><td>" + esc(e.id) + "</td><td>" + esc(e.document) + "</td><td>" + esc(e.branch) +
+      "</td><td>" + pill(e.status) + "</td><td>" + esc(e.owner) + "</td><td>" + esc(e.linkedTask) +
+      "</td><td>" + rowActions("evidence", origIndex("evidence", e)) + "</td></tr>").join(""));
+
+  $("checks").innerHTML = zeroChecks(d, k).map(c =>
+    "<li>" + (Math.abs(c[1]) < 0.005 ? "✅" : "⚠") + " " + esc(c[0]) +
+    ' = <strong class="num">' + fmt(c[1]) + "</strong></li>").join("");
+}
+function barRow(label, pctVal, valueLabel) {
+  const w = Math.max(0, Math.min(100, pctVal));
+  return '<div class="bar-row"><span>' + esc(label) + '</span><div class="bar-track">' +
+    '<div class="bar-fill" style="width:' + w + '%"></div></div><span class="num">' +
+    esc(valueLabel) + "</span></div>";
+}
+
+function fillFilterOptions() {
+  const branches = ["الكل", ...new Set([].concat(
+    data.tasks, data.calendar, data.journals, data.tb, data.pnl, data.openItems, data.evidence
+  ).map(r => r.branch).filter(Boolean))];
+  const owners = ["الكل", ...new Set(data.tasks.map(t => t.owner).filter(Boolean))];
+  $("f-branch").innerHTML = branches.map(b => "<option>" + esc(b) + "</option>").join("");
+  $("f-owner").innerHTML = owners.map(o => "<option>" + esc(o) + "</option>").join("");
+  $("f-status").innerHTML = ["الكل", ...TASK_STATUSES].map(s => "<option>" + esc(s) + "</option>").join("");
+  $("f-branch").value = filters.branch; $("f-owner").value = filters.owner;
+  $("f-status").value = filters.status;
+  $("f-asof").value = data.asOfDay;
+  $("f-threshold").value = data.thresholdPct;
+  $("f-materiality").value = data.materiality;
+}
+
+// ---- modal CRUD ----
+function openModal(entity, index) {
+  editing = { entity, index };
+  const schema = SCHEMAS[entity];
+  const row = index === null ? {} : data[entity][index];
+  $("modal-title").textContent = (index === null ? "إضافة " : "تعديل ") + schema.title;
+  $("modal-fields").innerHTML = schema.fields.map(f => {
+    const v = row[f[0]] ?? "";
+    if (f[2] === "select") {
+      return '<div class="field"><label>' + esc(f[1]) + '</label><select data-field="' + f[0] + '">' +
+        f[3].map(o => '<option' + (o === v ? " selected" : "") + ">" + esc(o) + "</option>").join("") +
+        "</select></div>";
+    }
+    return '<div class="field"><label>' + esc(f[1]) + '</label><input data-field="' + f[0] +
+      '" type="' + f[2] + '" value="' + esc(v) + '"></div>';
+  }).join("");
+  $("modal").showModal();
+}
+$("modal-cancel").addEventListener("click", () => $("modal").close());
+$("modal-save").addEventListener("click", () => {
+  const { entity, index } = editing;
+  const row = index === null ? {} : data[entity][index];
+  document.querySelectorAll("#modal-fields [data-field]").forEach(el => {
+    const f = SCHEMAS[entity].fields.find(x => x[0] === el.dataset.field);
+    row[el.dataset.field] = f[2] === "number"
+      ? (el.value === "" ? null : +el.value) : el.value.trim();
+  });
+  if (index === null) data[entity].push(row);
+  save(); fillFilterOptions(); render(); $("modal").close();
+});
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]");
+  if (add) { openModal(add.dataset.add, null); return; }
+  const ed = e.target.closest("[data-edit]");
+  if (ed) { const [en, i] = ed.dataset.edit.split(":"); openModal(en, +i); return; }
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    const [en, i] = del.dataset.del.split(":");
+    if (confirm("حذف هذا الصف؟")) { data[en].splice(+i, 1); save(); fillFilterOptions(); render(); }
+  }
+});
+
+// ---- filters & settings ----
+$("f-search").addEventListener("input", e => { filters.search = e.target.value; render(); });
+$("f-branch").addEventListener("change", e => { filters.branch = e.target.value; render(); });
+$("f-owner").addEventListener("change", e => { filters.owner = e.target.value; render(); });
+$("f-status").addEventListener("change", e => { filters.status = e.target.value; render(); });
+$("f-asof").addEventListener("change", e => { data.asOfDay = +e.target.value || 0; save(); render(); });
+$("f-threshold").addEventListener("change", e => { data.thresholdPct = +e.target.value || 0; save(); render(); });
+$("f-materiality").addEventListener("change", e => { data.materiality = +e.target.value || 0; save(); render(); });
+
+// ---- CSV export / import (tasks) ----
+const TASK_FIELDS = ["id", "title", "branch", "owner", "category", "dueDay", "status", "weight", "blocker", "evidence"];
+function tasksToCSV(tasks) {
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  return TASK_FIELDS.join(",") + "\n" +
+    tasks.map(t => TASK_FIELDS.map(f => q(t[f])).join(",")).join("\n") + "\n";
+}
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (c === '"') inQ = false;
+      else cur += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if (c !== "\r") cur += c;
+  }
+  if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(v => v.trim() !== ""));
+}
+$("btn-export").addEventListener("click", () => {
+  const blob = new Blob(["\ufeff" + tasksToCSV(data.tasks)], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "month-end-reporting-tasks-SAMPLE.csv";
+  a.click(); URL.revokeObjectURL(a.href);
+});
+$("btn-import").addEventListener("click", () => $("file-import").click());
+$("file-import").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  file.text().then(text => {
+    const rows = parseCSV(text.replace(/^\ufeff/, ""));
+    const header = rows[0].map(h => h.trim());
+    const missing = TASK_FIELDS.filter(f => !header.includes(f));
+    if (missing.length) { alert("أعمدة ناقصة في الملف: " + missing.join(", ")); return; }
+    const tasks = rows.slice(1).map(r => {
+      const t = {};
+      TASK_FIELDS.forEach(f => { t[f] = r[header.indexOf(f)] ?? ""; });
+      t.dueDay = +t.dueDay || 0; t.weight = +t.weight || 1;
+      if (!TASK_STATUSES.includes(t.status)) t.status = "لم تبدأ";
+      return t;
+    });
+    if (!tasks.length) { alert("لا توجد صفوف صالحة في الملف."); return; }
+    if (confirm("استبدال المهام الحالية بـ" + tasks.length + " مهمة من الملف؟")) {
+      data.tasks = tasks; save(); fillFilterOptions(); render();
+    }
+  });
+  e.target.value = "";
+});
+$("btn-print").addEventListener("click", () => window.print());
+$("btn-reset").addEventListener("click", () => {
+  if (confirm("استعادة بيانات SAMPLE الأصلية؟ ستفقد تعديلاتك المحلية.")) {
+    data = JSON.parse(JSON.stringify(SEED));
+    filters = { search: "", branch: "الكل", owner: "الكل", status: "الكل" };
+    $("f-search").value = ""; save(); fillFilterOptions(); render();
+  }
+});
+$("btn-clear").addEventListener("click", () => {
+  if (confirm("مسح كل البيانات والبدء من الصفر؟")) {
+    data = { period: data.period, asOfDay: data.asOfDay, thresholdPct: data.thresholdPct,
+             materiality: data.materiality, tasks: [], calendar: [], journals: [],
+             tb: [], pnl: [], openItems: [], evidence: [] };
+    save(); fillFilterOptions(); render();
+  }
+});
+
+fillFilterOptions();
+render();
+}
+</script>
+</body>
+</html>
