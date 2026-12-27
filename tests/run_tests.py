@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Tests for the Month-End Reporting Control Tower suite (SAMPLE data).
+"""Tests for the Month-End Reporting Control Tower v2 suite (2026-12-27).
 
 Verifies: seed KPIs reconcile across web/Excel/CSV/preview/README,
 zero-difference checks, JS logic executed in Node (when available),
@@ -38,7 +38,8 @@ EXP = dict(tasks=18, done=5, readiness=30.2, done_w=13, total_w=43,
            unbalanced=1, tb_flagged=4, tb_unexplained=3, pnl_unexplained=2,
            open_amount=116750, open_overdue=1, ev_missing=3, ev_received=4,
            ev_total=10, cal_submitted=5, cal_total=9, cal_on_time=44.4,
-           attention=13)
+           attention=13, schedules=6, sched_closing=295850,
+           pack_score=39.57, pack_blockers=20)
 
 # ---------------------------------------------------------------- files exist
 for f in ["index.html", "README.md", "preview.svg", "sample-data.csv",
@@ -51,16 +52,18 @@ preview = (ROOT / "preview.svg").read_text(encoding="utf-8")
 builder = (ROOT / "build_workbook.py").read_text(encoding="utf-8")
 
 # ---------------------------------------------------------------- web seed
-m = re.search(r"const SEED = (\{.*?\});\nconst KEY", html, re.S)
+m = re.search(r"const SEED = (\{.*?\});\n", html, re.S)
 check("web SEED JSON found", bool(m))
 seed = json.loads(m.group(1)) if m else {}
 check("web settings", seed.get("asOfDay") == 1 and seed.get("thresholdPct") == 15
-      and seed.get("materiality") == 10000)
+      and seed.get("materiality") == 10000 and seed.get("version") == 2
+      and seed.get("mode") == "sample" and seed.get("month") == "2026-12")
 check("web counts", len(seed["tasks"]) == EXP["tasks"]
       and len(seed["calendar"]) == EXP["cal_total"]
       and len(seed["journals"]) == EXP["journals"]
       and len(seed["tb"]) == 12 and len(seed["pnl"]) == 8
-      and len(seed["openItems"]) == 8 and len(seed["evidence"]) == EXP["ev_total"])
+      and len(seed["openItems"]) == 8 and len(seed["evidence"]) == EXP["ev_total"]
+      and len(seed["schedules"]) == EXP["schedules"])
 
 asof, thr, mat = seed["asOfDay"], seed["thresholdPct"], seed["materiality"]
 tasks = seed["tasks"]
@@ -121,6 +124,19 @@ check("calendar submitted/on-time",
       and abs(len(on_time) / len(cal) * 100 - EXP["cal_on_time"]) < 0.05)
 check("attention total", EXP["overdue"] + EXP["blocked"] + EXP["tb_unexplained"]
       + EXP["pnl_unexplained"] + EXP["ev_missing"] + EXP["unbalanced"] == EXP["attention"])
+check("schedules rollforward SAMPLE",
+      sum(x["opening"] for x in seed["schedules"]) == 313400
+      and sum(x["additions"] for x in seed["schedules"]) == 24100
+      and sum(x["recognized"] for x in seed["schedules"]) == 41650
+      and sum(x["opening"] + x["additions"] - x["recognized"]
+              for x in seed["schedules"]) == EXP["sched_closing"])
+check("blocked tasks name next step + escalation path exists",
+      all(t["nextStep"].strip() for t in tasks if t["status"] == "محظورة")
+      and any(t["dependsOn"] for t in tasks)
+      and any(t["escalation"].strip() for t in tasks))
+check("variance commentary workflow fields",
+      all(r["owner"] and r["dueDay"] == 3 and r["commentStatus"] for r in seed["tb"])
+      and all(r["owner"] and r["dueDay"] == 4 for r in seed["pnl"]))
 check("evidence links point at real tasks",
       all(e["linkedTask"] in {t["id"] for t in tasks} for e in seed["evidence"]))
 
@@ -154,7 +170,20 @@ for token, label in [
     ("https://ahmedezzat72.github.io/", "portfolio link"),
     ("https://github.com/ahmedezzat72", "GitHub link"),
     ("AI-assisted", "honest AI-assisted note"),
-    ("لا تدّعي ملكية إقفال الشهر بالكامل", "no full-close ownership claim"),
+    ("لا تدعي ملكية إقفال الشهر بالكامل", "no full-close ownership claim"),
+    ("v2 · 2026-12-27", "version v2 in header"),
+    ("month-end-reporting-control-tower-v2", "v2 storage key"),
+    ("month-end-reporting-control-tower-v1", "v1 migration key"),
+    ("emptyState", "empty start"), ("تحميل بيانات SAMPLE (اختياري)", "optional SAMPLE"),
+    ("مسح", "wipe typing"), ("importPreview", "import preview"),
+    ("rowsFromXlsxFirstSheet", "xlsx first sheet import"),
+    ("buildExcelXml", "local Excel export"), ("makeBackup", "JSON backup"),
+    ("restoreBackup", "JSON restore"), ("packReadiness", "pack readiness"),
+    ("جداول المستحقات والمقدمات والاهلاك", "schedules section"),
+    ("قفل الشهر وسجل التدقيق", "month lock + audit"),
+    ("دليل الاستخدام بالعربي", "Arabic guide"),
+    ('data-add="schedules"', "CRUD schedules"),
+    ("btn-excel", "Excel export button"), ("btn-backup", "backup button"),
 ]:
     check(f"html: {label}", token in html)
 check("html: no CDN / external script or stylesheet",
@@ -175,20 +204,7 @@ if node:
         check("JavaScript syntax (node --check)", r.returncode == 0, r.stderr[:300])
         driver = Path(td) / "driver.js"
         driver.write_text(
-            "const m = require('./app.js');\n"
-            "const d = JSON.parse(JSON.stringify(m.SEED));\n"
-            "const k = m.computeKPIs(d);\n"
-            "const z = m.zeroChecks(d, k);\n"
-            # live-entry: completing the blocked cash task moves readiness
-            "const d2 = JSON.parse(JSON.stringify(m.SEED));\n"
-            "d2.tasks.find(t => t.id === 'T05').status = 'مكتملة';\n"
-            "const k2 = m.computeKPIs(d2);\n"
-            # raising materiality un-flags smaller movements
-            "const d3 = JSON.parse(JSON.stringify(m.SEED)); d3.materiality = 60000;\n"
-            "const k3 = m.computeKPIs(d3);\n"
-            "console.log(JSON.stringify({k, z, r2: k2.readinessPct, b2: k2.blocked,"
-            " f3: k3.tbFlagged, pct: m.pctChange(100, 130),"
-            " flag: m.isFlagged(100000, 120000, 15, 10000)}));\n",
+            "const m = require('./app.js');\nconst d = JSON.parse(JSON.stringify(m.SEED));\nconst k = m.computeKPIs(d);\nconst z = m.zeroChecks(d, k);\nconst pack = m.packReadiness(d);\nconst d2 = JSON.parse(JSON.stringify(m.SEED));\nd2.tasks.find(t => t.id === 'T05').status = 'مكتملة';\nconst k2 = m.computeKPIs(d2);\nconst d3 = JSON.parse(JSON.stringify(m.SEED)); d3.materiality = 60000;\nconst k3 = m.computeKPIs(d3);\n/* empty start + v1 migration preserves data */\nconst empty = m.emptyState();\nconst v1 = JSON.parse(JSON.stringify(m.SEED));\ndelete v1.schedules; delete v1.lockedMonths; delete v1.auditLog; delete v1.mode; delete v1.month;\nv1.tasks.forEach(t => { delete t.dependsOn; delete t.nextStep; delete t.escalation; });\nv1.tb.forEach(r => { delete r.id; delete r.owner; delete r.dueDay; delete r.commentStatus; });\nconst migrated = m.migrateState(v1);\n/* validation */\nconst badBlocked = m.validateRow('tasks',\n  {id:'TX',title:'x',branch:'b',owner:'o',dueDay:1,status:'محظورة',weight:2,blocker:'',nextStep:''}, d, -1);\nconst badPosted = m.validateRow('journals',\n  {id:'JX',ref:'R',description:'x',branch:'b',debit:10,credit:9,status:'مُرحّلة',preparer:'p',reviewer:'',dueDay:1}, d, -1);\nconst badSched = m.validateRow('schedules',\n  {id:'SX',type:'مقدم',name:'x',branch:'b',owner:'o',opening:100,additions:0,monthlyAmount:10,recognized:150,status:'تم الاعتراف',dueDay:1}, d, -1);\nconst orphanEv = m.validateRow('evidence',\n  {id:'EX',document:'x',branch:'b',status:'ناقص',owner:'o',linkedTask:'NOPE'}, d, -1);\n/* unified import English + Arabic, numbered errors, duplicate/orphan skip */\nconst enRows = m.parseCSV(\n  'record_type,id,title,branch,owner,dueDay,status,weight,blocker,evidence,nextStep,linkedTask,document\\n' +\n  'task,T91,New task,Branch A,Owner A,2,قيد التنفيذ,3,,Proof,Next,,\\n' +\n  'task,T91,Duplicate,Branch A,Owner A,2,لم تبدأ,1,,Proof,,,\\n' +\n  'evidence,E91,,Branch A,Owner A,,,,,,,T91,Doc A\\n' +\n  'evidence,E92,,Branch A,Owner A,,,,,,,NOPE,Doc B\\n' +\n  'task,T92,Blocked no blocker,Branch A,Owner A,1,محظورة,2,,Proof,,,\\n');\nconst enPrev = m.importPreview(enRows, m.emptyState());\nconst arRows = m.parseCSV(\n  'نوع السجل,الكود,المهمة,الفرع,المسؤول,يوم الاستحقاق,الحالة,الوزن,الدليل المطلوب\\n' +\n  'مهمة,T93,مهمة عربية,فرع الشمال,محاسب,2,قيد التنفيذ,3,كشف\\n');\nconst arPrev = m.importPreview(arRows, m.emptyState());\nconst legacyRows = m.parseCSV(\n  'id,title,branch,owner,category,dueDay,status,weight,blocker,evidence\\n' +\n  'T94,Legacy,Branch,Owner,Cat,0,مكتملة,2,,Proof\\n');\nconst legacyPrev = m.importPreview(legacyRows, m.emptyState());\n/* all-entity round trip through unified CSV */\nconst rt = m.importPreview(m.parseCSV(m.csvText(m.unifiedCsv(d))), m.emptyState());\n/* backup round trip + foreign/duplicate/orphan rejection */\nconst restored = m.restoreBackup(m.makeBackup(d));\nfunction rejects(fn) { try { fn(); return false; } catch (e) { return true; } }\nconst foreignRejected = rejects(() => m.restoreBackup({app:'other',version:2,state:{}}));\nconst dupState = JSON.parse(JSON.stringify(d)); dupState.tasks.push({...dupState.tasks[0]});\nconst dupRejected = rejects(() => m.restoreBackup(m.makeBackup(dupState)));\nconst orphState = JSON.parse(JSON.stringify(d)); orphState.evidence[0].linkedTask = 'NOPE';\nconst orphRejected = rejects(() => m.restoreBackup(m.makeBackup(orphState)));\n/* schedules rollforward + pack + lock */\nconst schedRoll = d.schedules.reduce((s,x) =>\n  s + x.recognized + m.scheduleClosing(x) - x.opening - x.additions, 0);\nconst lockedState = JSON.parse(JSON.stringify(d)); lockedState.lockedMonths = ['2026-12'];\nconst lockedPrev = m.importPreview(arRows, lockedState);\nconst lockedApplyRejected = rejects(() => m.applyImport(lockedState, arPrev));\n/* Excel XML export */\nconst xml = m.buildExcelXml(m.exportSheets(d));\nconsole.log(JSON.stringify({k, z, r2: k2.readinessPct, b2: k2.blocked,\n  f3: k3.tbFlagged, pct: m.pctChange(100, 130),\n  flag: m.isFlagged(100000, 120000, 15, 10000),\n  packScore: pack.score, packBlockers: pack.blockers.length,\n  packWeights: pack.components.reduce((s,c) => s + c.weight, 0),\n  emptyTasks: empty.tasks.length, emptyPack: m.packReadiness(empty).score,\n  migratedTasks: migrated.tasks.length, migratedSchedules: migrated.schedules.length,\n  migratedTbId: migrated.tb[0].id, seedValid: m.validateState(d).length,\n  badBlocked: badBlocked.length, badPosted: badPosted.length,\n  badSched: badSched.length, orphanEv: orphanEv.length,\n  enAccepted: enPrev.accepted.length,\n  enRejectedRows: enPrev.rejected.map(r => r.row),\n  arAccepted: arPrev.accepted.length, legacyAccepted: legacyPrev.accepted.length,\n  rtAccepted: rt.accepted.length, rtRejected: rt.rejected.length,\n  restoredTasks: restored.tasks.length, foreignRejected, dupRejected, orphRejected,\n  schedRoll, schedClosing: k.schedClosing,\n  lockedRejected: lockedPrev.rejected.length, lockedApplyRejected,\n  xmlSheets: (xml.match(/<Worksheet /g) || []).length,\n  xmlHasPack: xml.includes('حزمة التقارير'), xmlHasVersion: xml.includes('v2 2026-12-27')}));\n",
             encoding="utf-8")
         r = subprocess.run([node, str(driver)], capture_output=True, text=True)
         check("node driver runs", r.returncode == 0, r.stderr[:300])
@@ -206,9 +222,39 @@ if node:
                   and k["evidenceMissing"] == EXP["ev_missing"]
                   and abs(k["calOnTimePct"] - EXP["cal_on_time"]) < 0.05
                   and k["attention"] == EXP["attention"], json.dumps(k))
-            check("JS zero checks: first four are zero, unbalanced = 1",
-                  all(abs(v) < 0.005 for _, v in out["z"][:4])
+            check("JS zero checks: all zero except unbalanced = 1",
+                  all(abs(v) < 0.005 for i, (_, v) in enumerate(out["z"]) if i != 4)
                   and out["z"][4][1] == EXP["unbalanced"], str(out["z"]))
+            check("JS pack readiness SAMPLE",
+                  abs(out["packScore"] - EXP["pack_score"]) < 0.05
+                  and out["packBlockers"] == EXP["pack_blockers"]
+                  and out["packWeights"] == 100, str(out["packScore"]))
+            check("JS empty start + v1 migration preserves",
+                  out["emptyTasks"] == 0 and out["emptyPack"] == 0
+                  and out["migratedTasks"] == EXP["tasks"]
+                  and out["migratedSchedules"] == 0
+                  and out["migratedTbId"] == "TB01" and out["seedValid"] == 0)
+            check("JS strict validation rejects",
+                  out["badBlocked"] >= 2 and out["badPosted"] >= 2
+                  and out["badSched"] >= 1 and out["orphanEv"] >= 1)
+            check("JS import EN preview numbered errors duplicate/orphan skip",
+                  out["enAccepted"] == 2 and out["enRejectedRows"] == [3, 5, 6],
+                  str(out["enRejectedRows"]))
+            check("JS import Arabic headers + legacy task CSV",
+                  out["arAccepted"] == 1 and out["legacyAccepted"] == 1)
+            check("JS unified CSV round-trip all entities",
+                  out["rtAccepted"] == 81 and out["rtRejected"] == 0,
+                  str(out["rtAccepted"]))
+            check("JS JSON backup round-trip + foreign/duplicate/orphan rejected",
+                  out["restoredTasks"] == EXP["tasks"] and out["foreignRejected"]
+                  and out["dupRejected"] and out["orphRejected"])
+            check("JS schedules rollforward zero + closing",
+                  abs(out["schedRoll"]) < 0.005
+                  and out["schedClosing"] == EXP["sched_closing"])
+            check("JS month lock blocks import",
+                  out["lockedRejected"] == 1 and out["lockedApplyRejected"])
+            check("JS Excel XML sheets/pack/version",
+                  out["xmlSheets"] == 12 and out["xmlHasPack"] and out["xmlHasVersion"])
             check("JS live-entry: completing blocked task raises readiness",
                   out["r2"] > EXP["readiness"] and out["b2"] == EXP["blocked"] - 1)
             check("JS threshold/materiality sensitivity", out["f3"] < EXP["tb_flagged"]
@@ -234,10 +280,11 @@ check("csv readiness reconciles",
 # ---------------------------------------------------------------- Excel structure
 from openpyxl import load_workbook
 wb = load_workbook(ROOT / "month-end-reporting-control-tower.xlsx")
-check("excel 7 sheets", len(wb.sheetnames) == 7, str(wb.sheetnames))
+check("excel 9 sheets", len(wb.sheetnames) == 9, str(wb.sheetnames))
 check("excel sheet names", wb.sheetnames == [
     "شرح واستخدام", "الإعدادات والقوائم", "مهام وتقويم الفروع",
-    "قيود وميزان المراجعة", "تباينات وبنود وأدلة", "لوحة المؤشرات", "فحوصات صفرية"],
+    "قيود وميزان المراجعة", "تباينات وبنود وأدلة", "جداول التسوية",
+    "حزمة التقارير والقفل", "لوحة المؤشرات", "فحوصات صفرية"],
     str(wb.sheetnames))
 check("excel all sheets RTL",
       all(wb[s].sheet_view.rightToLeft for s in wb.sheetnames))
@@ -277,7 +324,23 @@ check("excel spare task row has guarded formulas",
       and task_ws.cell(43, 11).value.startswith("=IF"))
 set_ws = wb["الإعدادات والقوائم"]
 check("excel settings cells", set_ws["B4"].value == 1 and set_ws["B5"].value == 15
-      and set_ws["B6"].value == 10000)
+      and set_ws["B6"].value == 10000 and set_ws["B7"].value == "2026-12"
+      and set_ws["B10"].value == "v2 2026-12-27")
+check("excel task dependency/next/escalation columns",
+      task_ws.cell(3, 13).value == "تعتمد على"
+      and task_ws.cell(3, 14).value == "الخطوة التالية"
+      and task_ws.cell(3, 15).value == "مسار التصعيد")
+sched_ws = wb["جداول التسوية"]
+check("excel schedules seed + rollforward formulas",
+      [sched_ws.cell(r, 1).value for r in range(4, 10)]
+      == [x["id"] for x in seed["schedules"]]
+      and all(str(sched_ws.cell(r, 10).value).startswith("=IF") for r in range(4, 10))
+      and all(str(sched_ws.cell(r, 14).value).startswith("=IF") for r in range(4, 10)))
+pack_ws = wb["حزمة التقارير والقفل"]
+check("excel pack weights + score formula + lock cells",
+      [pack_ws.cell(r, 2).value for r in range(4, 11)] == [30, 15, 15, 10, 10, 10, 10]
+      and str(pack_ws["C11"].value).startswith("=SUMPRODUCT")
+      and any(c.value == "الشهر مقفل؟ (نعم/لا)" for row in pack_ws.iter_rows() for c in row))
 
 # ---------------------------------------------------------------- LibreOffice recalc
 soffice = shutil.which("soffice") or shutil.which("libreoffice")
@@ -294,7 +357,7 @@ if soffice:
             wb2 = load_workbook(converted, data_only=True)
             dash = wb2["لوحة المؤشرات"]
             vals = {dash.cell(row, 1).value: dash.cell(row, 2).value
-                    for row in range(4, 25)}
+                    for row in range(4, 30)}
             check("LO dashboard readiness", abs(vals["نسبة جاهزية التقارير (مرجحة بالأوزان)"]
                   - EXP["readiness"] / 100) < 0.001, str(vals))
             check("LO dashboard tasks", vals["إجمالي المهام"] == EXP["tasks"]
@@ -317,6 +380,15 @@ if soffice:
             check("LO zero checks first four = 0",
                   all(abs((chk.cell(row, 2).value or 0)) < 0.005 for row in range(4, 8)),
                   str([chk.cell(row, 2).value for row in range(4, 12)]))
+            check("LO pack score + schedules closing",
+                  abs(vals["درجة جاهزية حزمة التقارير"] - EXP["pack_score"] / 100) < 0.001
+                  and vals["جداول تسوية: رصيد ختامي متبق (جنيه)"] == EXP["sched_closing"]
+                  and vals["جداول تسوية معترف بها"] == 4
+                  and vals["الاصدار"] == "v2 2026-12-27", str(vals))
+            check("LO schedules/pack zero checks",
+                  abs((chk.cell(12, 2).value or 0)) < 0.005
+                  and abs((chk.cell(13, 2).value or 0)) < 0.005,
+                  str([chk.cell(row, 2).value for row in range(4, 14)]))
             check("LO quality alerts match expected",
                   chk.cell(8, 2).value == EXP["unbalanced"]
                   and chk.cell(9, 2).value == 0
@@ -340,6 +412,9 @@ for token, label in [
     (f"{EXP['open_amount']:,}", "seed open amount in README"),
     ("SAMPLE", "SAMPLE in README"), ("English summary", "English summary"),
     ("لا يدّعي ملكية إقفال الشهر بالكامل", "honest scope in README"),
+    ("v2 · 2026-12-27", "version in README"),
+    ("39.6%", "pack score in README"),
+    ("295,850", "schedules closing in README"),
     ("Cairo & Remote", "location"),
 ]:
     check(f"readme: {label}", token in readme)
@@ -371,3 +446,5 @@ if FAILURES:
     print("FAILED:", ", ".join(FAILURES))
     sys.exit(1)
 print("ALL TESTS PASSED")
+
+
