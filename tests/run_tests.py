@@ -56,7 +56,7 @@ m = re.search(r"const SEED = (\{.*?\});\n", html, re.S)
 check("web SEED JSON found", bool(m))
 seed = json.loads(m.group(1)) if m else {}
 check("web settings", seed.get("asOfDay") == 1 and seed.get("thresholdPct") == 15
-      and seed.get("materiality") == 10000 and seed.get("version") == 2
+      and seed.get("materiality") == 10000 and seed.get("version") == 3
       and seed.get("mode") == "sample" and seed.get("month") == "2026-12")
 check("web counts", len(seed["tasks"]) == EXP["tasks"]
       and len(seed["calendar"]) == EXP["cal_total"]
@@ -171,8 +171,9 @@ for token, label in [
     ("https://github.com/ahmedezzat72", "GitHub link"),
     ("AI-assisted", "honest AI-assisted note"),
     ("لا تدعي ملكية إقفال الشهر بالكامل", "no full-close ownership claim"),
-    ("v2 · 2026-12-27", "version v2 in header"),
-    ("month-end-reporting-control-tower-v2", "v2 storage key"),
+    ("v3 · 2026-12-28", "version v3 in header"),
+    ("month-end-reporting-control-tower-v3", "v3 storage key"),
+    ("month-end-reporting-control-tower-v2", "v2 migration key"),
     ("month-end-reporting-control-tower-v1", "v1 migration key"),
     ("emptyState", "empty start"), ("تحميل بيانات SAMPLE (اختياري)", "optional SAMPLE"),
     ("مسح", "wipe typing"), ("importPreview", "import preview"),
@@ -184,6 +185,11 @@ for token, label in [
     ("دليل الاستخدام بالعربي", "Arabic guide"),
     ('data-add="schedules"', "CRUD schedules"),
     ("btn-excel", "Excel export button"), ("btn-backup", "backup button"),
+    ("readinessGate", "readiness gate"), ("taskGraph", "critical path"),
+    ("fluxQuality", "flux quality"), ("agingBucket", "aging buckets"),
+    ("بوابة الجاهزية والمسار الحرج", "gate section"),
+    ('data-theme="dark"', "dark mode"), ("btn-theme", "theme toggle"),
+    ("prefers-reduced-motion", "reduced motion"),
 ]:
     check(f"html: {label}", token in html)
 check("html: no CDN / external script or stylesheet",
@@ -204,7 +210,7 @@ if node:
         check("JavaScript syntax (node --check)", r.returncode == 0, r.stderr[:300])
         driver = Path(td) / "driver.js"
         driver.write_text(
-            "const m = require('./app.js');\nconst d = JSON.parse(JSON.stringify(m.SEED));\nconst k = m.computeKPIs(d);\nconst z = m.zeroChecks(d, k);\nconst pack = m.packReadiness(d);\nconst d2 = JSON.parse(JSON.stringify(m.SEED));\nd2.tasks.find(t => t.id === 'T05').status = 'مكتملة';\nconst k2 = m.computeKPIs(d2);\nconst d3 = JSON.parse(JSON.stringify(m.SEED)); d3.materiality = 60000;\nconst k3 = m.computeKPIs(d3);\n/* empty start + v1 migration preserves data */\nconst empty = m.emptyState();\nconst v1 = JSON.parse(JSON.stringify(m.SEED));\ndelete v1.schedules; delete v1.lockedMonths; delete v1.auditLog; delete v1.mode; delete v1.month;\nv1.tasks.forEach(t => { delete t.dependsOn; delete t.nextStep; delete t.escalation; });\nv1.tb.forEach(r => { delete r.id; delete r.owner; delete r.dueDay; delete r.commentStatus; });\nconst migrated = m.migrateState(v1);\n/* validation */\nconst badBlocked = m.validateRow('tasks',\n  {id:'TX',title:'x',branch:'b',owner:'o',dueDay:1,status:'محظورة',weight:2,blocker:'',nextStep:''}, d, -1);\nconst badPosted = m.validateRow('journals',\n  {id:'JX',ref:'R',description:'x',branch:'b',debit:10,credit:9,status:'مُرحّلة',preparer:'p',reviewer:'',dueDay:1}, d, -1);\nconst badSched = m.validateRow('schedules',\n  {id:'SX',type:'مقدم',name:'x',branch:'b',owner:'o',opening:100,additions:0,monthlyAmount:10,recognized:150,status:'تم الاعتراف',dueDay:1}, d, -1);\nconst orphanEv = m.validateRow('evidence',\n  {id:'EX',document:'x',branch:'b',status:'ناقص',owner:'o',linkedTask:'NOPE'}, d, -1);\n/* unified import English + Arabic, numbered errors, duplicate/orphan skip */\nconst enRows = m.parseCSV(\n  'record_type,id,title,branch,owner,dueDay,status,weight,blocker,evidence,nextStep,linkedTask,document\\n' +\n  'task,T91,New task,Branch A,Owner A,2,قيد التنفيذ,3,,Proof,Next,,\\n' +\n  'task,T91,Duplicate,Branch A,Owner A,2,لم تبدأ,1,,Proof,,,\\n' +\n  'evidence,E91,,Branch A,Owner A,,,,,,,T91,Doc A\\n' +\n  'evidence,E92,,Branch A,Owner A,,,,,,,NOPE,Doc B\\n' +\n  'task,T92,Blocked no blocker,Branch A,Owner A,1,محظورة,2,,Proof,,,\\n');\nconst enPrev = m.importPreview(enRows, m.emptyState());\nconst arRows = m.parseCSV(\n  'نوع السجل,الكود,المهمة,الفرع,المسؤول,يوم الاستحقاق,الحالة,الوزن,الدليل المطلوب\\n' +\n  'مهمة,T93,مهمة عربية,فرع الشمال,محاسب,2,قيد التنفيذ,3,كشف\\n');\nconst arPrev = m.importPreview(arRows, m.emptyState());\nconst legacyRows = m.parseCSV(\n  'id,title,branch,owner,category,dueDay,status,weight,blocker,evidence\\n' +\n  'T94,Legacy,Branch,Owner,Cat,0,مكتملة,2,,Proof\\n');\nconst legacyPrev = m.importPreview(legacyRows, m.emptyState());\n/* all-entity round trip through unified CSV */\nconst rt = m.importPreview(m.parseCSV(m.csvText(m.unifiedCsv(d))), m.emptyState());\n/* backup round trip + foreign/duplicate/orphan rejection */\nconst restored = m.restoreBackup(m.makeBackup(d));\nfunction rejects(fn) { try { fn(); return false; } catch (e) { return true; } }\nconst foreignRejected = rejects(() => m.restoreBackup({app:'other',version:2,state:{}}));\nconst dupState = JSON.parse(JSON.stringify(d)); dupState.tasks.push({...dupState.tasks[0]});\nconst dupRejected = rejects(() => m.restoreBackup(m.makeBackup(dupState)));\nconst orphState = JSON.parse(JSON.stringify(d)); orphState.evidence[0].linkedTask = 'NOPE';\nconst orphRejected = rejects(() => m.restoreBackup(m.makeBackup(orphState)));\n/* schedules rollforward + pack + lock */\nconst schedRoll = d.schedules.reduce((s,x) =>\n  s + x.recognized + m.scheduleClosing(x) - x.opening - x.additions, 0);\nconst lockedState = JSON.parse(JSON.stringify(d)); lockedState.lockedMonths = ['2026-12'];\nconst lockedPrev = m.importPreview(arRows, lockedState);\nconst lockedApplyRejected = rejects(() => m.applyImport(lockedState, arPrev));\n/* Excel XML export */\nconst xml = m.buildExcelXml(m.exportSheets(d));\nconsole.log(JSON.stringify({k, z, r2: k2.readinessPct, b2: k2.blocked,\n  f3: k3.tbFlagged, pct: m.pctChange(100, 130),\n  flag: m.isFlagged(100000, 120000, 15, 10000),\n  packScore: pack.score, packBlockers: pack.blockers.length,\n  packWeights: pack.components.reduce((s,c) => s + c.weight, 0),\n  emptyTasks: empty.tasks.length, emptyPack: m.packReadiness(empty).score,\n  migratedTasks: migrated.tasks.length, migratedSchedules: migrated.schedules.length,\n  migratedTbId: migrated.tb[0].id, seedValid: m.validateState(d).length,\n  badBlocked: badBlocked.length, badPosted: badPosted.length,\n  badSched: badSched.length, orphanEv: orphanEv.length,\n  enAccepted: enPrev.accepted.length,\n  enRejectedRows: enPrev.rejected.map(r => r.row),\n  arAccepted: arPrev.accepted.length, legacyAccepted: legacyPrev.accepted.length,\n  rtAccepted: rt.accepted.length, rtRejected: rt.rejected.length,\n  restoredTasks: restored.tasks.length, foreignRejected, dupRejected, orphRejected,\n  schedRoll, schedClosing: k.schedClosing,\n  lockedRejected: lockedPrev.rejected.length, lockedApplyRejected,\n  xmlSheets: (xml.match(/<Worksheet /g) || []).length,\n  xmlHasPack: xml.includes('حزمة التقارير'), xmlHasVersion: xml.includes('v2 2026-12-27')}));\n",
+            "const m = require('./app.js');\nconst d = JSON.parse(JSON.stringify(m.SEED));\nconst k = m.computeKPIs(d);\nconst z = m.zeroChecks(d, k);\nconst pack = m.packReadiness(d);\nconst d2 = JSON.parse(JSON.stringify(m.SEED));\nd2.tasks.find(t => t.id === 'T05').status = 'مكتملة';\nconst k2 = m.computeKPIs(d2);\nconst d3 = JSON.parse(JSON.stringify(m.SEED)); d3.materiality = 60000;\nconst k3 = m.computeKPIs(d3);\n/* empty start + v1 migration preserves data */\nconst empty = m.emptyState();\nconst v1 = JSON.parse(JSON.stringify(m.SEED));\ndelete v1.schedules; delete v1.lockedMonths; delete v1.auditLog; delete v1.mode; delete v1.month;\nv1.tasks.forEach(t => { delete t.dependsOn; delete t.nextStep; delete t.escalation; });\nv1.tb.forEach(r => { delete r.id; delete r.owner; delete r.dueDay; delete r.commentStatus; });\nconst migrated = m.migrateState(v1);\n/* validation */\nconst badBlocked = m.validateRow('tasks',\n  {id:'TX',title:'x',branch:'b',owner:'o',dueDay:1,status:'محظورة',weight:2,blocker:'',nextStep:''}, d, -1);\nconst badPosted = m.validateRow('journals',\n  {id:'JX',ref:'R',description:'x',branch:'b',debit:10,credit:9,status:'مُرحّلة',preparer:'p',reviewer:'',dueDay:1}, d, -1);\nconst badSched = m.validateRow('schedules',\n  {id:'SX',type:'مقدم',name:'x',branch:'b',owner:'o',opening:100,additions:0,monthlyAmount:10,recognized:150,status:'تم الاعتراف',dueDay:1}, d, -1);\nconst orphanEv = m.validateRow('evidence',\n  {id:'EX',document:'x',branch:'b',status:'ناقص',owner:'o',linkedTask:'NOPE'}, d, -1);\n/* unified import English + Arabic, numbered errors, duplicate/orphan skip */\nconst enRows = m.parseCSV(\n  'record_type,id,title,branch,owner,dueDay,status,weight,blocker,evidence,nextStep,linkedTask,document\\n' +\n  'task,T91,New task,Branch A,Owner A,2,قيد التنفيذ,3,,Proof,Next,,\\n' +\n  'task,T91,Duplicate,Branch A,Owner A,2,لم تبدأ,1,,Proof,,,\\n' +\n  'evidence,E91,,Branch A,Owner A,,,,,,,T91,Doc A\\n' +\n  'evidence,E92,,Branch A,Owner A,,,,,,,NOPE,Doc B\\n' +\n  'task,T92,Blocked no blocker,Branch A,Owner A,1,محظورة,2,,Proof,,,\\n');\nconst enPrev = m.importPreview(enRows, m.emptyState());\nconst arRows = m.parseCSV(\n  'نوع السجل,الكود,المهمة,الفرع,المسؤول,يوم الاستحقاق,الحالة,الوزن,الدليل المطلوب\\n' +\n  'مهمة,T93,مهمة عربية,فرع الشمال,محاسب,2,قيد التنفيذ,3,كشف\\n');\nconst arPrev = m.importPreview(arRows, m.emptyState());\nconst legacyRows = m.parseCSV(\n  'id,title,branch,owner,category,dueDay,status,weight,blocker,evidence\\n' +\n  'T94,Legacy,Branch,Owner,Cat,0,مكتملة,2,,Proof\\n');\nconst legacyPrev = m.importPreview(legacyRows, m.emptyState());\n/* all-entity round trip through unified CSV */\nconst rt = m.importPreview(m.parseCSV(m.csvText(m.unifiedCsv(d))), m.emptyState());\n/* backup round trip + foreign/duplicate/orphan rejection */\nconst restored = m.restoreBackup(m.makeBackup(d));\nfunction rejects(fn) { try { fn(); return false; } catch (e) { return true; } }\nconst foreignRejected = rejects(() => m.restoreBackup({app:'other',version:2,state:{}}));\nconst dupState = JSON.parse(JSON.stringify(d)); dupState.tasks.push({...dupState.tasks[0]});\nconst dupRejected = rejects(() => m.restoreBackup(m.makeBackup(dupState)));\nconst orphState = JSON.parse(JSON.stringify(d)); orphState.evidence[0].linkedTask = 'NOPE';\nconst orphRejected = rejects(() => m.restoreBackup(m.makeBackup(orphState)));\n/* schedules rollforward + pack + lock */\nconst schedRoll = d.schedules.reduce((s,x) =>\n  s + x.recognized + m.scheduleClosing(x) - x.opening - x.additions, 0);\nconst lockedState = JSON.parse(JSON.stringify(d)); lockedState.lockedMonths = ['2026-12'];\nconst lockedPrev = m.importPreview(arRows, lockedState);\nconst lockedApplyRejected = rejects(() => m.applyImport(lockedState, arPrev));\n/* Excel XML export */\nconst gate = m.readinessGate(d);\nconst v2state = JSON.parse(JSON.stringify(d)); v2state.version = 2;\nv2state.tb.forEach(r => { delete r.driverAmount; delete r.nature; delete r.evidenceRef; });\nv2state.openItems.forEach(o => { delete o.carryStatus; delete o.carryReason; });\nv2state.schedules.forEach(x => { delete x.riskTier; delete x.certStatus; delete x.certifier; });\nconst v2restored = m.restoreBackup({app: m.APP_ID, version: 2, state: v2state});\nconst badCert = m.validateRow('schedules',\n  {id:'SY',type:'مقدم',name:'x',branch:'b',owner:'o',opening:100,additions:0,monthlyAmount:10,recognized:10,status:'تم الاعتراف',dueDay:1,riskTier:'عالية',certStatus:'معتمد',certifier:'o'}, d, -1);\nconst badCarry = m.validateRow('openItems',\n  {id:'OY',type:'مستحق',description:'x',branch:'b',amount:10,owner:'o',dueDay:1,status:'مفتوح',ageDays:70,carryStatus:'مرحل للشهر التالي',carryReason:''}, d, -1);\nconst cycleState = JSON.parse(JSON.stringify(d));\ncycleState.tasks.find(t => t.id === 'T03').dependsOn = 'T18';\nconst xml = m.buildExcelXml(m.exportSheets(d));\nconsole.log(JSON.stringify({k, z, r2: k2.readinessPct, b2: k2.blocked,\n  f3: k3.tbFlagged, pct: m.pctChange(100, 130),\n  flag: m.isFlagged(100000, 120000, 15, 10000),\n  packScore: pack.score, packBlockers: pack.blockers.length,\n  packWeights: pack.components.reduce((s,c) => s + c.weight, 0),\n  emptyTasks: empty.tasks.length, emptyPack: m.packReadiness(empty).score,\n  migratedTasks: migrated.tasks.length, migratedSchedules: migrated.schedules.length,\n  migratedTbId: migrated.tb[0].id, seedValid: m.validateState(d).length,\n  badBlocked: badBlocked.length, badPosted: badPosted.length,\n  badSched: badSched.length, orphanEv: orphanEv.length,\n  enAccepted: enPrev.accepted.length,\n  enRejectedRows: enPrev.rejected.map(r => r.row),\n  arAccepted: arPrev.accepted.length, legacyAccepted: legacyPrev.accepted.length,\n  rtAccepted: rt.accepted.length, rtRejected: rt.rejected.length,\n  restoredTasks: restored.tasks.length, foreignRejected, dupRejected, orphRejected,\n  schedRoll, schedClosing: k.schedClosing,\n  lockedRejected: lockedPrev.rejected.length, lockedApplyRejected,\n  xmlSheets: (xml.match(/<Worksheet /g) || []).length,\n  xmlHasPack: xml.includes('حزمة التقارير'), xmlHasVersion: xml.includes('v3 2026-12-28'),\n  gatePass: gate.pass, gateBlockers: gate.blockers.length, chain: gate.graph.chain,\n  longest: gate.graph.longest, criticalTotal: gate.criticalTotal,\n  certCount: gate.certCount, fluxComplete: gate.fluxComplete, fluxFlagged: gate.fluxFlagged,\n  carryForward: gate.carryForward, v2Version: v2restored.version,\n  v2Nature: v2restored.tb[0].nature, v2Carry: v2restored.openItems[0].carryStatus,\n  badCert: badCert.length, badCarry: badCarry.length,\n  cycleErrors: m.validateState(cycleState).filter(e => e.includes('دورة')).length,\n  bucket45: m.agingBucket(45), bucket100: m.agingBucket(100),\n  escOld: m.openEscalation({status:'مفتوح',ageDays:100,amount:1}, 10000)}));\n",
             encoding="utf-8")
         r = subprocess.run([node, str(driver)], capture_output=True, text=True)
         check("node driver runs", r.returncode == 0, r.stderr[:300])
@@ -254,7 +260,20 @@ if node:
             check("JS month lock blocks import",
                   out["lockedRejected"] == 1 and out["lockedApplyRejected"])
             check("JS Excel XML sheets/pack/version",
-                  out["xmlSheets"] == 12 and out["xmlHasPack"] and out["xmlHasVersion"])
+                  out["xmlSheets"] == 13 and out["xmlHasPack"] and out["xmlHasVersion"])
+            check("JS v3 gate/critical/cert/flux SAMPLE",
+                  out["gatePass"] is False and out["gateBlockers"] == 10
+                  and out["chain"] == ["T03", "T11", "T12", "T13", "T18"]
+                  and out["longest"] == 5 and out["criticalTotal"] == 5
+                  and out["certCount"] == 4 and out["fluxComplete"] == 1
+                  and out["fluxFlagged"] == 6 and out["carryForward"] == 2,
+                  str(out["chain"]))
+            check("JS v2 backup migration + cert/carry/cycle validation",
+                  out["v2Version"] == 3 and out["v2Nature"] == "غير مصنف"
+                  and out["v2Carry"] == "غير محدد" and out["badCert"] >= 1
+                  and out["badCarry"] >= 1 and out["cycleErrors"] >= 1
+                  and out["bucket45"] == "31-60" and out["bucket100"] == "فوق 90"
+                  and out["escOld"] == "تصعيد مدير مالي")
             check("JS live-entry: completing blocked task raises readiness",
                   out["r2"] > EXP["readiness"] and out["b2"] == EXP["blocked"] - 1)
             check("JS threshold/materiality sensitivity", out["f3"] < EXP["tb_flagged"]
@@ -280,12 +299,18 @@ check("csv readiness reconciles",
 # ---------------------------------------------------------------- Excel structure
 from openpyxl import load_workbook
 wb = load_workbook(ROOT / "month-end-reporting-control-tower.xlsx")
-check("excel 9 sheets", len(wb.sheetnames) == 9, str(wb.sheetnames))
-check("excel sheet names", wb.sheetnames == [
-    "شرح واستخدام", "الإعدادات والقوائم", "مهام وتقويم الفروع",
+check("excel 11 sheets", len(wb.sheetnames) == 11, str(wb.sheetnames))
+check("excel sheet names home first guide last", wb.sheetnames == [
+    "الرئيسية", "الإعدادات والقوائم", "مهام وتقويم الفروع",
     "قيود وميزان المراجعة", "تباينات وبنود وأدلة", "جداول التسوية",
-    "حزمة التقارير والقفل", "لوحة المؤشرات", "فحوصات صفرية"],
+    "حزمة التقارير والقفل", "بوابة الجاهزية", "لوحة المؤشرات",
+    "فحوصات صفرية", "شرح واستخدام"],
     str(wb.sheetnames))
+check("excel home internal links + back-to-home",
+      wb["الرئيسية"]["A4"].hyperlink is not None
+      and wb["الرئيسية"]["A4"].hyperlink.location == "'الإعدادات والقوائم'!A1"
+      and any(c.value == "الرئيسية" and c.hyperlink is not None
+              for c in wb["لوحة المؤشرات"][2]))
 check("excel all sheets RTL",
       all(wb[s].sheet_view.rightToLeft for s in wb.sheetnames))
 check("excel print A4 + fitToWidth on all sheets",
@@ -325,7 +350,7 @@ check("excel spare task row has guarded formulas",
 set_ws = wb["الإعدادات والقوائم"]
 check("excel settings cells", set_ws["B4"].value == 1 and set_ws["B5"].value == 15
       and set_ws["B6"].value == 10000 and set_ws["B7"].value == "2026-12"
-      and set_ws["B10"].value == "v2 2026-12-27")
+      and set_ws["B10"].value == "v3 2026-12-28")
 check("excel task dependency/next/escalation columns",
       task_ws.cell(3, 13).value == "تعتمد على"
       and task_ws.cell(3, 14).value == "الخطوة التالية"
@@ -337,6 +362,12 @@ check("excel schedules seed + rollforward formulas",
       and all(str(sched_ws.cell(r, 10).value).startswith("=IF") for r in range(4, 10))
       and all(str(sched_ws.cell(r, 14).value).startswith("=IF") for r in range(4, 10)))
 pack_ws = wb["حزمة التقارير والقفل"]
+check("excel v3 columns critical/flux/carry/cert",
+      task_ws.cell(3, 16).value == "حرجة؟"
+      and wb["قيود وميزان المراجعة"].cell(32, 16).value == "جودة التفسير"
+      and wb["تباينات وبنود وأدلة"].cell(3, 15).value == "جودة التفسير"
+      and wb["تباينات وبنود وأدلة"].cell(32, 13).value == "قرار الترحيل"
+      and sched_ws.cell(3, 16).value == "حالة الاعتماد")
 check("excel pack weights + score formula + lock cells",
       [pack_ws.cell(r, 2).value for r in range(4, 11)] == [30, 15, 15, 10, 10, 10, 10]
       and str(pack_ws["C11"].value).startswith("=SUMPRODUCT")
@@ -357,7 +388,7 @@ if soffice:
             wb2 = load_workbook(converted, data_only=True)
             dash = wb2["لوحة المؤشرات"]
             vals = {dash.cell(row, 1).value: dash.cell(row, 2).value
-                    for row in range(4, 30)}
+                    for row in range(4, 42)}
             check("LO dashboard readiness", abs(vals["نسبة جاهزية التقارير (مرجحة بالأوزان)"]
                   - EXP["readiness"] / 100) < 0.001, str(vals))
             check("LO dashboard tasks", vals["إجمالي المهام"] == EXP["tasks"]
@@ -384,11 +415,21 @@ if soffice:
                   abs(vals["درجة جاهزية حزمة التقارير"] - EXP["pack_score"] / 100) < 0.001
                   and vals["جداول تسوية: رصيد ختامي متبق (جنيه)"] == EXP["sched_closing"]
                   and vals["جداول تسوية معترف بها"] == 4
-                  and vals["الاصدار"] == "v2 2026-12-27", str(vals))
+                  and vals["الاصدار"] == "v3 2026-12-28", str(vals))
             check("LO schedules/pack zero checks",
                   abs((chk.cell(12, 2).value or 0)) < 0.005
                   and abs((chk.cell(13, 2).value or 0)) < 0.005,
                   str([chk.cell(row, 2).value for row in range(4, 14)]))
+            check("LO gate blockers + dashboard v3",
+                  wb2["بوابة الجاهزية"]["B4"].value == 10
+                  and vals["عوائق البوابة"] == 10
+                  and vals["جداول معتمدة"] == 4
+                  and vals["تفسيرات كاملة الجودة"] == 1
+                  and vals["بنود مرحلة للشهر التالي"] == 2,
+                  str(wb2["بوابة الجاهزية"]["B4"].value))
+            check("LO v3 zero checks cert/aging/critical",
+                  all(abs((chk.cell(row, 2).value or 0)) < 0.005 for row in range(14, 17)),
+                  str([chk.cell(row, 2).value for row in range(4, 17)]))
             check("LO quality alerts match expected",
                   chk.cell(8, 2).value == EXP["unbalanced"]
                   and chk.cell(9, 2).value == 0
@@ -412,7 +453,7 @@ for token, label in [
     (f"{EXP['open_amount']:,}", "seed open amount in README"),
     ("SAMPLE", "SAMPLE in README"), ("English summary", "English summary"),
     ("لا يدّعي ملكية إقفال الشهر بالكامل", "honest scope in README"),
-    ("v2 · 2026-12-27", "version in README"),
+    ("v3 · 2026-12-28", "version in README"),
     ("39.6%", "pack score in README"),
     ("295,850", "schedules closing in README"),
     ("Cairo & Remote", "location"),

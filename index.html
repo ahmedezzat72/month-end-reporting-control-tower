@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#23235c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>برج متابعة تقارير نهاية الشهر — Month-End Reporting Control Tower v2</title>
+<title>برج متابعة تقارير نهاية الشهر — Month-End Reporting Control Tower v3</title>
 <meta name="description" content="Arabic RTL month-end reporting control tower: task checklist, branch reporting calendar, journal readiness queue, trial-balance movement review, P&L variance explanations, open items and evidence tracking. Fictional SAMPLE data only.">
 <style>
 :root{--indigo:#23235c;--indigo2:#34348a;--gold:#c9a227;--gold2:#e8c95a;--bg:#f4f3fb;--card:#fff;--ink:#1c1c38;--muted:#5b5b7d;--line:#dcd9f2;--bad:#b3261e;--warn:#9a6a00;--ok:#1e7a3c;--radius:14px}
@@ -83,11 +83,20 @@ footer a{color:var(--indigo2);font-weight:700}
 details summary{min-height:44px}summary:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 td.num,th.num{font-variant-numeric:tabular-nums}
 @media print{.toolbar,button,dialog{display:none!important}body{background:#fff}.card{break-inside:avoid;box-shadow:none}.tblwrap{overflow:visible}table{min-width:0;font-size:11px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+html[data-theme="dark"]{--bg:#14142b;--card:#1e1e3d;--ink:#f0efff;--muted:#b9b6d9;--line:#3d3d6e;--bad:#ff8a80;--warn:#ffcf6e;--ok:#7ddba3}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] button.ghost{background:#26264a;color:var(--ink)}
+html[data-theme="dark"] tr:nth-child(even) td{background:#232344}
+html[data-theme="dark"] .attn li{background:#2a2a52}html[data-theme="dark"] .attn li.bad{background:#3d2436}
+html[data-theme="dark"] .sample{background:#33301c;color:#ffe9a8}
+html[data-theme="dark"] .kpi .v{color:#c9c6ff}html[data-theme="dark"] h2,html[data-theme="dark"] h3{color:#c9c6ff}
+html[data-theme="dark"] dialog{background:var(--card);color:var(--ink)}
+.gate-pass{border:2px solid var(--ok)} .gate-block{border:2px solid var(--bad)}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-<h1>برج متابعة تقارير نهاية الشهر<span class="badge">v2 · 2026-12-27</span></h1>
+<h1>برج متابعة تقارير نهاية الشهر<span class="badge">v3 · 2026-12-28</span></h1>
 <p>لوحة تحكم وتنسيق ومراجعة لتقارير نهاية الشهر: مهام بمسؤول وموعد وحالة وعائق واعتماد وخطوة تالية وتصعيد،
 تقويم تقارير الفروع، قائمة جاهزية القيود (حالة فقط)، مراجعة حركة ميزان المراجعة، تفسير تباينات الأرباح والخسائر،
 البنود المفتوحة، جداول المستحقات والمقدمات والاهلاك، وقائمة الأدلة والمستندات — مع جاهزية حزمة التقارير وقفل الشهر.</p>
@@ -120,6 +129,7 @@ td.num,th.num{font-variant-numeric:tabular-nums}
 <input id="file-restore" type="file" accept=".json,application/json" hidden>
 <button id="btn-print" type="button" class="ghost">طباعة حزمة التقارير / PDF</button>
 <button id="btn-clear" type="button" class="ghost">مسح كل البيانات</button>
+<button id="btn-theme" type="button" class="ghost" aria-label="تبديل الوضع الداكن">الوضع الداكن / الفاتح</button>
 </div>
 <p id="io-msg" role="status" aria-live="polite" style="font-weight:600;margin:10px 0 0"></p>
 <p style="color:var(--muted);font-size:13px;margin:8px 0 0">المستخدم الجديد يبدأ فارغا. بيانات SAMPLE اختيارية وموسومة بوضوح.
@@ -138,6 +148,9 @@ td.num,th.num{font-variant-numeric:tabular-nums}
 
 <section class="card" id="pack-card"><h2>جاهزية حزمة تقارير الشهر</h2>
 <div id="pack-body"></div></section>
+
+<section class="card" id="gate-card"><h2>بوابة الجاهزية والمسار الحرج والاعتماد (v3)</h2>
+<div id="gate-body"></div></section>
 
 <section class="card"><div class="sect-head"><h2>١) قائمة مهام تقارير نهاية الشهر</h2>
 <button type="button" class="small" data-add="tasks">+ إضافة مهمة</button></div>
@@ -196,6 +209,9 @@ td.num,th.num{font-variant-numeric:tabular-nums}
 <li>الاستيراد الموحد يقبل Excel بصيغة xlsx او xls (اول شيت) وCSV لكل الكيانات، بعناوين عربي او انجليزي، مع معاينة واخطاء مرقمة قبل التطبيق. عمود record_type يحدد نوع كل صف: task, calendar, journal, tb, pnl, open, evidence, schedule. ملف مهام قديم بلا هذا العمود يعمل ايضا.</li>
 <li>التصدير: Excel منسق محلي بلا مكتبات خارجية، وCSV موحد يمكن اعادة استيراده، ونسخة JSON احتياطية تُتحقق عند الاستعادة وترفض ملفات غريبة او مكررة او يتيمة الربط.</li>
 <li>اقفل الشهر بعد ارسال الحزمة. فتح القفل يحتاج سببا موثقا ويظهر في سجل التدقيق.</li>
+<li>بوابة الجاهزية في v3 قرار ثنائي: تمر فقط اذا لا عوائق، وهي غير درجة الحزمة المرجحة. المسار الحرج اطول سلسلة اعتماديات بين المهام، والمهمة الحرجة المتأخرة او المحظورة توقف البوابة.</li>
+<li>تفسير الحركة الجيد: سبب مكتوب، ومبلغ محرك يغطي اغلب الحركة، وطبيعة (متكرر او مرة واحدة او توقيت)، ومرجع دليل يفتحه المراجع. التصنيف كامل او جزئي او ضعيف او مفقود.</li>
+<li>اعتماد جدول التسوية يحتاج معتمدا غير المسؤول، والجدول عالي المخاطرة غير المعتمد يوقف البوابة. البند المفتوح يصنف بعمره 0-30 و31-60 و61-90 وفوق 90، والمرحل للشهر التالي يحتاج سببا ويبقى بعمره الاصلي لا يتصفر.</li>
 <li>المسح الكامل يحتاج تاكيدين وكتابة كلمة مسح. خذ نسخة JSON قبل المسح اذا كانت البيانات مهمة.</li>
 </ol></details></section>
 
@@ -212,18 +228,18 @@ td.num,th.num{font-variant-numeric:tabular-nums}
 </div></div></dialog>
 
 <footer>
-برج متابعة تقارير نهاية الشهر v2 (2026-12-27) — مشروع تعليمي بواسطة <strong>Ahmed Ezzat Ahmed</strong> ·
+برج متابعة تقارير نهاية الشهر v3 (2026-12-28) — مشروع تعليمي بواسطة <strong>Ahmed Ezzat Ahmed</strong> ·
 <a href="https://ahmedezzat72.github.io/">المعرض (Portfolio)</a> ·
 <a href="https://github.com/ahmedezzat72">GitHub</a><br>
 Cairo &amp; Remote · بيانات SAMPLE خيالية عند تحميلها · AI-assisted demo
 </footer>
 <script>
-const SEED = {"version": 2, "mode": "sample", "month": "2026-12", "period": "ديسمبر 2026 (SAMPLE)", "asOfDay": 1, "thresholdPct": 15, "materiality": 10000, "tasks": [{"id": "T01", "title": "تجميع مبيعات وتحصيلات الفرع اليومية", "branch": "فرع الشمال", "owner": "محاسب الفرع", "category": "إيرادات", "dueDay": 0, "status": "مكتملة", "weight": 3, "blocker": "", "evidence": "كشف مبيعات وتحصيلات", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T02", "title": "تجميع مبيعات وتحصيلات الفرع اليومية", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "category": "إيرادات", "dueDay": 0, "status": "مكتملة", "weight": 3, "blocker": "", "evidence": "كشف مبيعات وتحصيلات", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T03", "title": "تجميع مبيعات وتحصيلات الفرع اليومية", "branch": "فرع الوسط", "owner": "محاسب الفرع", "category": "إيرادات", "dueDay": 0, "status": "قيد التنفيذ", "weight": 3, "blocker": "تأخر كشف تحصيلات يوم أخير", "evidence": "كشف مبيعات وتحصيلات", "dependsOn": "", "nextStep": "طلب كشف اليوم الاخير من الفرع", "escalation": ""}, {"id": "T04", "title": "مراجعة فروق النقدية اليومية ومتابعتها", "branch": "فرع الشمال", "owner": "محاسب الفرع", "category": "نقدية", "dueDay": 0, "status": "مكتملة", "weight": 2, "blocker": "", "evidence": "محضر عدّ نقدية", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T05", "title": "مراجعة فروق النقدية اليومية ومتابعتها", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "category": "نقدية", "dueDay": 0, "status": "محظورة", "weight": 2, "blocker": "فرق نقدية بلا تفسير مكتوب", "evidence": "محضر عدّ نقدية", "dependsOn": "", "nextStep": "طلب تفسير مكتوب من امين الخزينة", "escalation": "تصعيد لمدير الفرع اذا لم يصل التفسير اليوم"}, {"id": "T06", "title": "جرد مخزون نهاية الشهر مع أمين المخزن", "branch": "فرع الشمال", "owner": "محاسب + أمين مخزن", "category": "مخزون", "dueDay": 0, "status": "مكتملة", "weight": 3, "blocker": "", "evidence": "كشوف جرد موقعة", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T07", "title": "جرد مخزون نهاية الشهر مع أمين المخزن", "branch": "فرع الجنوب", "owner": "محاسب + أمين مخزن", "category": "مخزون", "dueDay": 1, "status": "قيد التنفيذ", "weight": 3, "blocker": "", "evidence": "كشوف جرد موقعة", "dependsOn": "", "nextStep": "اكمال عد الاصناف المتبقية", "escalation": ""}, {"id": "T08", "title": "جرد مخزون نهاية الشهر مع أمين المخزن", "branch": "فرع الوسط", "owner": "محاسب + أمين مخزن", "category": "مخزون", "dueDay": 1, "status": "لم تبدأ", "weight": 3, "blocker": "", "evidence": "كشوف جرد موقعة", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T09", "title": "مراجعة عمولات منصات التوصيل والدفع", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "إيرادات", "dueDay": 2, "status": "قيد التنفيذ", "weight": 2, "blocker": "", "evidence": "كشوف عمولات المنصات", "dependsOn": "", "nextStep": "مطابقة كشوف المنصات مع التحصيلات", "escalation": ""}, {"id": "T10", "title": "تجميع السلف والخصومات الشهرية", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "أفراد", "dueDay": 1, "status": "مكتملة", "weight": 2, "blocker": "", "evidence": "كشف سلف وخصومات", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T11", "title": "مراجعة حركة ميزان المراجعة والتفسيرات", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "مراجعة", "dueDay": 3, "status": "لم تبدأ", "weight": 3, "blocker": "", "evidence": "ميزان مراجعة + تفسيرات", "dependsOn": "T03", "nextStep": "", "escalation": ""}, {"id": "T12", "title": "تجهيز قائمة أرباح وخسائر لكل فرع", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "تقارير", "dueDay": 4, "status": "لم تبدأ", "weight": 3, "blocker": "", "evidence": "P&L لكل فرع", "dependsOn": "T11", "nextStep": "", "escalation": ""}, {"id": "T13", "title": "تفسير تباينات الأرباح والخسائر الكبيرة", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "مراجعة", "dueDay": 4, "status": "لم تبدأ", "weight": 2, "blocker": "", "evidence": "مذكرة تفسير تباينات", "dependsOn": "T12", "nextStep": "", "escalation": ""}, {"id": "T14", "title": "متابعة البنود المعلقة والمستحقات والمقدمات", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "بنود مفتوحة", "dueDay": 2, "status": "قيد التنفيذ", "weight": 2, "blocker": "", "evidence": "قائمة بنود مفتوحة", "dependsOn": "", "nextStep": "مراجعة البنود الاقدم اولا", "escalation": ""}, {"id": "T15", "title": "أرشفة مستندات وأدلة الشهر", "branch": "الإدارة المالية", "owner": "مساعد محاسب", "category": "أدلة", "dueDay": 5, "status": "لم تبدأ", "weight": 1, "blocker": "", "evidence": "فهرس أدلة", "dependsOn": "T14", "nextStep": "", "escalation": ""}, {"id": "T16", "title": "مطابقة كشوف البنك الشهرية (متابعة فقط)", "branch": "الإدارة المالية", "owner": "محاسب الخزينة", "category": "بنوك", "dueDay": 2, "status": "محظورة", "weight": 2, "blocker": "كشف بنك فرع الجنوب لم يصل", "evidence": "كشوف بنك", "dependsOn": "", "nextStep": "طلب كشف البنك من البنك والفرع", "escalation": "تصعيد لمحاسب الخزينة والبنك"}, {"id": "T17", "title": "مراجعة قيود التسوية قبل الترحيل", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "قيود", "dueDay": 3, "status": "قيد التنفيذ", "weight": 2, "blocker": "", "evidence": "قائمة قيود مراجعة", "dependsOn": "T09", "nextStep": "مراجعة قيود التسوية المسودة", "escalation": ""}, {"id": "T18", "title": "إرسال حزمة تقارير الشهر للإدارة", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "تقارير", "dueDay": 5, "status": "لم تبدأ", "weight": 2, "blocker": "", "evidence": "حزمة تقارير نهائية", "dependsOn": "T13", "nextStep": "", "escalation": ""}], "calendar": [{"id": "C01", "branch": "فرع الشمال", "report": "تقرير مبيعات وتحصيلات الشهر", "dueDay": 0, "status": "تم التسليم", "submittedDay": 0}, {"id": "C02", "branch": "فرع الجنوب", "report": "تقرير مبيعات وتحصيلات الشهر", "dueDay": 0, "status": "تم التسليم", "submittedDay": 1}, {"id": "C03", "branch": "فرع الوسط", "report": "تقرير مبيعات وتحصيلات الشهر", "dueDay": 0, "status": "متأخر", "submittedDay": null}, {"id": "C04", "branch": "فرع الشمال", "report": "كشوف جرد نهاية الشهر", "dueDay": 1, "status": "تم التسليم", "submittedDay": 1}, {"id": "C05", "branch": "فرع الجنوب", "report": "كشوف جرد نهاية الشهر", "dueDay": 1, "status": "قيد الإعداد", "submittedDay": null}, {"id": "C06", "branch": "فرع الوسط", "report": "كشوف جرد نهاية الشهر", "dueDay": 1, "status": "لم يبدأ", "submittedDay": null}, {"id": "C07", "branch": "فرع الشمال", "report": "كشف سلف وخصومات الفرع", "dueDay": 1, "status": "تم التسليم", "submittedDay": 0}, {"id": "C08", "branch": "فرع الجنوب", "report": "كشف سلف وخصومات الفرع", "dueDay": 1, "status": "تم التسليم", "submittedDay": 1}, {"id": "C09", "branch": "فرع الوسط", "report": "كشف سلف وخصومات الفرع", "dueDay": 1, "status": "قيد الإعداد", "submittedDay": null}], "journals": [{"id": "J01", "ref": "JV-1201", "description": "تسوية مصروفات مستحقة — مرافق", "branch": "الإدارة المالية", "debit": 18500, "credit": 18500, "status": "مُرحّلة", "preparer": "مساعد محاسب", "reviewer": "محاسب التقارير", "dueDay": 2}, {"id": "J02", "ref": "JV-1202", "description": "إطفاء جزء من مصروفات مقدمة", "branch": "الإدارة المالية", "debit": 9200, "credit": 9200, "status": "تمت مراجعتها", "preparer": "مساعد محاسب", "reviewer": "محاسب التقارير", "dueDay": 2}, {"id": "J03", "ref": "JV-1203", "description": "تسوية عمولات منصات توصيل", "branch": "فرع الشمال", "debit": 14750, "credit": 14750, "status": "مُرحّلة", "preparer": "محاسب الفرع", "reviewer": "محاسب التقارير", "dueDay": 1}, {"id": "J04", "ref": "JV-1204", "description": "تسوية فروق جرد مخزون", "branch": "فرع الشمال", "debit": 6300, "credit": 6300, "status": "تمت مراجعتها", "preparer": "محاسب الفرع", "reviewer": "محاسب التقارير", "dueDay": 3}, {"id": "J05", "ref": "JV-1205", "description": "مستحقات صيانة دورية", "branch": "فرع الجنوب", "debit": 11200, "credit": 11200, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 3}, {"id": "J06", "ref": "JV-1206", "description": "تسوية سلف موظفين على الرواتب", "branch": "الإدارة المالية", "debit": 27800, "credit": 27800, "status": "مُرحّلة", "preparer": "محاسب التقارير", "reviewer": "مدير مالي", "dueDay": 1}, {"id": "J07", "ref": "JV-1207", "description": "إيرادات مستحقة — خدمات", "branch": "فرع الوسط", "debit": 8400, "credit": 8400, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 3}, {"id": "J08", "ref": "JV-1208", "description": "تسوية تأمين مقدم", "branch": "الإدارة المالية", "debit": 4500, "credit": 4500, "status": "تمت مراجعتها", "preparer": "مساعد محاسب", "reviewer": "محاسب التقارير", "dueDay": 2}, {"id": "J09", "ref": "JV-1209", "description": "مخصص مصروفات تشغيل", "branch": "فرع الجنوب", "debit": 15900, "credit": 15900, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 4}, {"id": "J10", "ref": "JV-1210", "description": "تسوية تحصيلات بطاقات معلقة", "branch": "فرع الوسط", "debit": 22100, "credit": 21900, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 2}], "tb": [{"id": "TB01", "account": "نقدية بالخزينة", "branch": "مجمع الفروع", "prior": 96400, "current": 88250, "explanation": "سداد موردين آخر الشهر", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير"}, {"id": "TB02", "account": "بنوك — حسابات جارية", "branch": "مجمع الفروع", "prior": 412300, "current": 468900, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير"}, {"id": "TB03", "account": "عملاء ومنصات توصيل", "branch": "مجمع الفروع", "prior": 58700, "current": 91300, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير"}, {"id": "TB04", "account": "مخزون مواد وخامات", "branch": "مجمع الفروع", "prior": 143800, "current": 128400, "explanation": "استهلاك موسمي أعلى", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير"}, {"id": "TB05", "account": "مصروفات مقدمة", "branch": "مجمع الفروع", "prior": 27600, "current": 18400, "explanation": "إطفاء شهري منتظم", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير"}, {"id": "TB06", "account": "موردون", "branch": "مجمع الفروع", "prior": 176500, "current": 231800, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير"}, {"id": "TB07", "account": "مصروفات مستحقة", "branch": "مجمع الفروع", "prior": 32100, "current": 48900, "explanation": "مرافق وصيانة مستحقة", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير"}, {"id": "TB08", "account": "سلف موظفين", "branch": "مجمع الفروع", "prior": 19800, "current": 12400, "explanation": "خصم سلف من رواتب الشهر", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير"}, {"id": "TB09", "account": "إيرادات مبيعات", "branch": "مجمع الفروع", "prior": 842000, "current": 918500, "explanation": "نمو مبيعات فرع الشمال", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير"}, {"id": "TB10", "account": "تكلفة مواد مستهلكة", "branch": "مجمع الفروع", "prior": 286400, "current": 341900, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير"}, {"id": "TB11", "account": "مصروفات تشغيل", "branch": "مجمع الفروع", "prior": 198700, "current": 207300, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير"}, {"id": "TB12", "account": "عمولات منصات وبنوك", "branch": "مجمع الفروع", "prior": 31200, "current": 39850, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير"}], "pnl": [{"id": "PL01", "line": "إيرادات المبيعات", "branch": "فرع الشمال", "budget": 340000, "actual": 371200, "owner": "محاسب التقارير", "explanation": "حملة موسمية ناجحة", "status": "تم التفسير", "dueDay": 4}, {"id": "PL02", "line": "إيرادات المبيعات", "branch": "فرع الجنوب", "budget": 295000, "actual": 281400, "owner": "محاسب التقارير", "explanation": "", "status": "بانتظار التفسير", "dueDay": 4}, {"id": "PL03", "line": "إيرادات المبيعات", "branch": "فرع الوسط", "budget": 260000, "actual": 265900, "owner": "محاسب التقارير", "explanation": "ضمن النطاق المقبول", "status": "تم التفسير", "dueDay": 4}, {"id": "PL04", "line": "تكلفة المواد", "branch": "فرع الشمال", "budget": 108800, "actual": 126500, "owner": "محاسب الفرع", "explanation": "", "status": "بانتظار التفسير", "dueDay": 4}, {"id": "PL05", "line": "تكلفة المواد", "branch": "فرع الجنوب", "budget": 94400, "actual": 101200, "owner": "محاسب الفرع", "explanation": "ارتفاع أسعار خامات", "status": "تم التفسير", "dueDay": 4}, {"id": "PL06", "line": "تكلفة المواد", "branch": "فرع الوسط", "budget": 83200, "actual": 114200, "owner": "محاسب الفرع", "explanation": "", "status": "بانتظار التفسير", "dueDay": 4}, {"id": "PL07", "line": "مصروفات تشغيل", "branch": "مجمع الفروع", "budget": 195000, "actual": 207300, "owner": "محاسب التقارير", "explanation": "صيانة طارئة", "status": "تم التفسير", "dueDay": 4}, {"id": "PL08", "line": "عمولات منصات وبنوك", "branch": "مجمع الفروع", "budget": 32000, "actual": 39850, "owner": "محاسب التقارير", "explanation": "", "status": "بانتظار التفسير", "dueDay": 4}], "openItems": [{"id": "O01", "type": "مستحق", "description": "فاتورة مرافق مستحقة لم تصل بعد", "branch": "فرع الجنوب", "amount": 7400, "owner": "محاسب الفرع", "dueDay": 2, "status": "مفتوح", "ageDays": 6}, {"id": "O02", "type": "مستحق", "description": "مستحقات صيانة دورية", "branch": "فرع الجنوب", "amount": 11200, "owner": "محاسب الفرع", "dueDay": 3, "status": "مفتوح", "ageDays": 12}, {"id": "O03", "type": "مقدم", "description": "تأمين مقدم يُطفأ شهريًا", "branch": "الإدارة المالية", "amount": 13500, "owner": "مساعد محاسب", "dueDay": 2, "status": "قيد المتابعة", "ageDays": 45}, {"id": "O04", "type": "مقدم", "description": "إيجار مقدم — ربع سنوي", "branch": "فرع الشمال", "amount": 36000, "owner": "محاسب التقارير", "dueDay": 2, "status": "قيد المتابعة", "ageDays": 30}, {"id": "O05", "type": "معلّق", "description": "تحصيلات بطاقات معلقة بالبنك", "branch": "فرع الوسط", "amount": 22100, "owner": "محاسب الخزينة", "dueDay": 1, "status": "مفتوح", "ageDays": 4}, {"id": "O06", "type": "معلّق", "description": "فرق نقدية قيد التحقق", "branch": "فرع الجنوب", "amount": 1350, "owner": "محاسب الفرع", "dueDay": 0, "status": "مفتوح", "ageDays": 2}, {"id": "O07", "type": "مستحق", "description": "عمولات منصات مستحقة", "branch": "الإدارة المالية", "amount": 9800, "owner": "محاسب التقارير", "dueDay": 2, "status": "قيد المتابعة", "ageDays": 8}, {"id": "O08", "type": "معلّق", "description": "شيك مورد لم يُصرف بعد", "branch": "الإدارة المالية", "amount": 15400, "owner": "محاسب الخزينة", "dueDay": 4, "status": "قيد المتابعة", "ageDays": 15}], "evidence": [{"id": "E01", "document": "كشف مبيعات وتحصيلات — فرع الشمال", "branch": "فرع الشمال", "status": "مستلم", "owner": "محاسب الفرع", "linkedTask": "T01"}, {"id": "E02", "document": "كشف مبيعات وتحصيلات — فرع الجنوب", "branch": "فرع الجنوب", "status": "مستلم", "owner": "محاسب الفرع", "linkedTask": "T02"}, {"id": "E03", "document": "كشف مبيعات وتحصيلات — فرع الوسط", "branch": "فرع الوسط", "status": "ناقص", "owner": "محاسب الفرع", "linkedTask": "T03"}, {"id": "E04", "document": "محاضر عدّ نقدية الفروع", "branch": "مجمع الفروع", "status": "قيد المراجعة", "owner": "محاسب الخزينة", "linkedTask": "T04"}, {"id": "E05", "document": "كشوف جرد موقعة — فرع الشمال", "branch": "فرع الشمال", "status": "مستلم", "owner": "أمين مخزن", "linkedTask": "T06"}, {"id": "E06", "document": "كشوف جرد موقعة — فرع الجنوب", "branch": "فرع الجنوب", "status": "قيد المراجعة", "owner": "أمين مخزن", "linkedTask": "T07"}, {"id": "E07", "document": "كشوف جرد موقعة — فرع الوسط", "branch": "فرع الوسط", "status": "ناقص", "owner": "أمين مخزن", "linkedTask": "T08"}, {"id": "E08", "document": "كشوف عمولات المنصات", "branch": "الإدارة المالية", "status": "قيد المراجعة", "owner": "محاسب التقارير", "linkedTask": "T09"}, {"id": "E09", "document": "كشف سلف وخصومات الشهر", "branch": "الإدارة المالية", "status": "مستلم", "owner": "محاسب التقارير", "linkedTask": "T10"}, {"id": "E10", "document": "كشوف بنك الشهر", "branch": "الإدارة المالية", "status": "ناقص", "owner": "محاسب الخزينة", "linkedTask": "T16"}], "schedules": [{"id": "S01", "type": "مستحق", "name": "مرافق مستحقة", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "opening": 32100, "additions": 18500, "monthlyAmount": 16800, "recognized": 16800, "status": "تم الاعتراف", "dueDay": 2}, {"id": "S02", "type": "مقدم", "name": "تأمين مقدم", "branch": "الإدارة المالية", "owner": "مساعد محاسب", "opening": 18400, "additions": 0, "monthlyAmount": 4600, "recognized": 4600, "status": "تم الاعتراف", "dueDay": 2}, {"id": "S03", "type": "مقدم", "name": "إيجار مقدم فرع الشمال", "branch": "فرع الشمال", "owner": "محاسب التقارير", "opening": 36000, "additions": 0, "monthlyAmount": 12000, "recognized": 12000, "status": "تم الاعتراف", "dueDay": 2}, {"id": "S04", "type": "اهلاك", "name": "اهلاك معدات مطبخ", "branch": "مجمع الفروع", "owner": "محاسب التقارير", "opening": 148500, "additions": 0, "monthlyAmount": 8250, "recognized": 8250, "status": "تم الاعتراف", "dueDay": 3}, {"id": "S05", "type": "مستحق", "name": "صيانة دورية مستحقة", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "opening": 11200, "additions": 5600, "monthlyAmount": 5600, "recognized": 0, "status": "لم يبدأ", "dueDay": 3}, {"id": "S06", "type": "اهلاك", "name": "اهلاك اثاث وتجهيزات", "branch": "مجمع الفروع", "owner": "مساعد محاسب", "opening": 67200, "additions": 0, "monthlyAmount": 4200, "recognized": 0, "status": "قيد التنفيذ", "dueDay": 3}], "lockedMonths": [], "auditLog": []};
+const SEED = {"version": 3, "mode": "sample", "month": "2026-12", "period": "ديسمبر 2026 (SAMPLE)", "asOfDay": 1, "thresholdPct": 15, "materiality": 10000, "tasks": [{"id": "T01", "title": "تجميع مبيعات وتحصيلات الفرع اليومية", "branch": "فرع الشمال", "owner": "محاسب الفرع", "category": "إيرادات", "dueDay": 0, "status": "مكتملة", "weight": 3, "blocker": "", "evidence": "كشف مبيعات وتحصيلات", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T02", "title": "تجميع مبيعات وتحصيلات الفرع اليومية", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "category": "إيرادات", "dueDay": 0, "status": "مكتملة", "weight": 3, "blocker": "", "evidence": "كشف مبيعات وتحصيلات", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T03", "title": "تجميع مبيعات وتحصيلات الفرع اليومية", "branch": "فرع الوسط", "owner": "محاسب الفرع", "category": "إيرادات", "dueDay": 0, "status": "قيد التنفيذ", "weight": 3, "blocker": "تأخر كشف تحصيلات يوم أخير", "evidence": "كشف مبيعات وتحصيلات", "dependsOn": "", "nextStep": "طلب كشف اليوم الاخير من الفرع", "escalation": ""}, {"id": "T04", "title": "مراجعة فروق النقدية اليومية ومتابعتها", "branch": "فرع الشمال", "owner": "محاسب الفرع", "category": "نقدية", "dueDay": 0, "status": "مكتملة", "weight": 2, "blocker": "", "evidence": "محضر عدّ نقدية", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T05", "title": "مراجعة فروق النقدية اليومية ومتابعتها", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "category": "نقدية", "dueDay": 0, "status": "محظورة", "weight": 2, "blocker": "فرق نقدية بلا تفسير مكتوب", "evidence": "محضر عدّ نقدية", "dependsOn": "", "nextStep": "طلب تفسير مكتوب من امين الخزينة", "escalation": "تصعيد لمدير الفرع اذا لم يصل التفسير اليوم"}, {"id": "T06", "title": "جرد مخزون نهاية الشهر مع أمين المخزن", "branch": "فرع الشمال", "owner": "محاسب + أمين مخزن", "category": "مخزون", "dueDay": 0, "status": "مكتملة", "weight": 3, "blocker": "", "evidence": "كشوف جرد موقعة", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T07", "title": "جرد مخزون نهاية الشهر مع أمين المخزن", "branch": "فرع الجنوب", "owner": "محاسب + أمين مخزن", "category": "مخزون", "dueDay": 1, "status": "قيد التنفيذ", "weight": 3, "blocker": "", "evidence": "كشوف جرد موقعة", "dependsOn": "", "nextStep": "اكمال عد الاصناف المتبقية", "escalation": ""}, {"id": "T08", "title": "جرد مخزون نهاية الشهر مع أمين المخزن", "branch": "فرع الوسط", "owner": "محاسب + أمين مخزن", "category": "مخزون", "dueDay": 1, "status": "لم تبدأ", "weight": 3, "blocker": "", "evidence": "كشوف جرد موقعة", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T09", "title": "مراجعة عمولات منصات التوصيل والدفع", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "إيرادات", "dueDay": 2, "status": "قيد التنفيذ", "weight": 2, "blocker": "", "evidence": "كشوف عمولات المنصات", "dependsOn": "", "nextStep": "مطابقة كشوف المنصات مع التحصيلات", "escalation": ""}, {"id": "T10", "title": "تجميع السلف والخصومات الشهرية", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "أفراد", "dueDay": 1, "status": "مكتملة", "weight": 2, "blocker": "", "evidence": "كشف سلف وخصومات", "dependsOn": "", "nextStep": "", "escalation": ""}, {"id": "T11", "title": "مراجعة حركة ميزان المراجعة والتفسيرات", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "مراجعة", "dueDay": 3, "status": "لم تبدأ", "weight": 3, "blocker": "", "evidence": "ميزان مراجعة + تفسيرات", "dependsOn": "T03", "nextStep": "", "escalation": ""}, {"id": "T12", "title": "تجهيز قائمة أرباح وخسائر لكل فرع", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "تقارير", "dueDay": 4, "status": "لم تبدأ", "weight": 3, "blocker": "", "evidence": "P&L لكل فرع", "dependsOn": "T11", "nextStep": "", "escalation": ""}, {"id": "T13", "title": "تفسير تباينات الأرباح والخسائر الكبيرة", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "مراجعة", "dueDay": 4, "status": "لم تبدأ", "weight": 2, "blocker": "", "evidence": "مذكرة تفسير تباينات", "dependsOn": "T12", "nextStep": "", "escalation": ""}, {"id": "T14", "title": "متابعة البنود المعلقة والمستحقات والمقدمات", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "بنود مفتوحة", "dueDay": 2, "status": "قيد التنفيذ", "weight": 2, "blocker": "", "evidence": "قائمة بنود مفتوحة", "dependsOn": "", "nextStep": "مراجعة البنود الاقدم اولا", "escalation": ""}, {"id": "T15", "title": "أرشفة مستندات وأدلة الشهر", "branch": "الإدارة المالية", "owner": "مساعد محاسب", "category": "أدلة", "dueDay": 5, "status": "لم تبدأ", "weight": 1, "blocker": "", "evidence": "فهرس أدلة", "dependsOn": "T14", "nextStep": "", "escalation": ""}, {"id": "T16", "title": "مطابقة كشوف البنك الشهرية (متابعة فقط)", "branch": "الإدارة المالية", "owner": "محاسب الخزينة", "category": "بنوك", "dueDay": 2, "status": "محظورة", "weight": 2, "blocker": "كشف بنك فرع الجنوب لم يصل", "evidence": "كشوف بنك", "dependsOn": "", "nextStep": "طلب كشف البنك من البنك والفرع", "escalation": "تصعيد لمحاسب الخزينة والبنك"}, {"id": "T17", "title": "مراجعة قيود التسوية قبل الترحيل", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "قيود", "dueDay": 3, "status": "قيد التنفيذ", "weight": 2, "blocker": "", "evidence": "قائمة قيود مراجعة", "dependsOn": "T09", "nextStep": "مراجعة قيود التسوية المسودة", "escalation": ""}, {"id": "T18", "title": "إرسال حزمة تقارير الشهر للإدارة", "branch": "الإدارة المالية", "owner": "محاسب التقارير", "category": "تقارير", "dueDay": 5, "status": "لم تبدأ", "weight": 2, "blocker": "", "evidence": "حزمة تقارير نهائية", "dependsOn": "T13", "nextStep": "", "escalation": ""}], "calendar": [{"id": "C01", "branch": "فرع الشمال", "report": "تقرير مبيعات وتحصيلات الشهر", "dueDay": 0, "status": "تم التسليم", "submittedDay": 0}, {"id": "C02", "branch": "فرع الجنوب", "report": "تقرير مبيعات وتحصيلات الشهر", "dueDay": 0, "status": "تم التسليم", "submittedDay": 1}, {"id": "C03", "branch": "فرع الوسط", "report": "تقرير مبيعات وتحصيلات الشهر", "dueDay": 0, "status": "متأخر", "submittedDay": null}, {"id": "C04", "branch": "فرع الشمال", "report": "كشوف جرد نهاية الشهر", "dueDay": 1, "status": "تم التسليم", "submittedDay": 1}, {"id": "C05", "branch": "فرع الجنوب", "report": "كشوف جرد نهاية الشهر", "dueDay": 1, "status": "قيد الإعداد", "submittedDay": null}, {"id": "C06", "branch": "فرع الوسط", "report": "كشوف جرد نهاية الشهر", "dueDay": 1, "status": "لم يبدأ", "submittedDay": null}, {"id": "C07", "branch": "فرع الشمال", "report": "كشف سلف وخصومات الفرع", "dueDay": 1, "status": "تم التسليم", "submittedDay": 0}, {"id": "C08", "branch": "فرع الجنوب", "report": "كشف سلف وخصومات الفرع", "dueDay": 1, "status": "تم التسليم", "submittedDay": 1}, {"id": "C09", "branch": "فرع الوسط", "report": "كشف سلف وخصومات الفرع", "dueDay": 1, "status": "قيد الإعداد", "submittedDay": null}], "journals": [{"id": "J01", "ref": "JV-1201", "description": "تسوية مصروفات مستحقة — مرافق", "branch": "الإدارة المالية", "debit": 18500, "credit": 18500, "status": "مُرحّلة", "preparer": "مساعد محاسب", "reviewer": "محاسب التقارير", "dueDay": 2}, {"id": "J02", "ref": "JV-1202", "description": "إطفاء جزء من مصروفات مقدمة", "branch": "الإدارة المالية", "debit": 9200, "credit": 9200, "status": "تمت مراجعتها", "preparer": "مساعد محاسب", "reviewer": "محاسب التقارير", "dueDay": 2}, {"id": "J03", "ref": "JV-1203", "description": "تسوية عمولات منصات توصيل", "branch": "فرع الشمال", "debit": 14750, "credit": 14750, "status": "مُرحّلة", "preparer": "محاسب الفرع", "reviewer": "محاسب التقارير", "dueDay": 1}, {"id": "J04", "ref": "JV-1204", "description": "تسوية فروق جرد مخزون", "branch": "فرع الشمال", "debit": 6300, "credit": 6300, "status": "تمت مراجعتها", "preparer": "محاسب الفرع", "reviewer": "محاسب التقارير", "dueDay": 3}, {"id": "J05", "ref": "JV-1205", "description": "مستحقات صيانة دورية", "branch": "فرع الجنوب", "debit": 11200, "credit": 11200, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 3}, {"id": "J06", "ref": "JV-1206", "description": "تسوية سلف موظفين على الرواتب", "branch": "الإدارة المالية", "debit": 27800, "credit": 27800, "status": "مُرحّلة", "preparer": "محاسب التقارير", "reviewer": "مدير مالي", "dueDay": 1}, {"id": "J07", "ref": "JV-1207", "description": "إيرادات مستحقة — خدمات", "branch": "فرع الوسط", "debit": 8400, "credit": 8400, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 3}, {"id": "J08", "ref": "JV-1208", "description": "تسوية تأمين مقدم", "branch": "الإدارة المالية", "debit": 4500, "credit": 4500, "status": "تمت مراجعتها", "preparer": "مساعد محاسب", "reviewer": "محاسب التقارير", "dueDay": 2}, {"id": "J09", "ref": "JV-1209", "description": "مخصص مصروفات تشغيل", "branch": "فرع الجنوب", "debit": 15900, "credit": 15900, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 4}, {"id": "J10", "ref": "JV-1210", "description": "تسوية تحصيلات بطاقات معلقة", "branch": "فرع الوسط", "debit": 22100, "credit": 21900, "status": "مسودة", "preparer": "محاسب الفرع", "reviewer": "", "dueDay": 2}], "tb": [{"id": "TB01", "account": "نقدية بالخزينة", "branch": "مجمع الفروع", "prior": 96400, "current": 88250, "explanation": "سداد موردين آخر الشهر", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير", "driverAmount": 8000, "nature": "توقيت", "evidenceRef": "كشف سداد موردين"}, {"id": "TB02", "account": "بنوك — حسابات جارية", "branch": "مجمع الفروع", "prior": 412300, "current": 468900, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير", "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}, {"id": "TB03", "account": "عملاء ومنصات توصيل", "branch": "مجمع الفروع", "prior": 58700, "current": 91300, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير", "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}, {"id": "TB04", "account": "مخزون مواد وخامات", "branch": "مجمع الفروع", "prior": 143800, "current": 128400, "explanation": "استهلاك موسمي أعلى", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير", "driverAmount": 12000, "nature": "متكرر", "evidenceRef": "كشوف جرد"}, {"id": "TB05", "account": "مصروفات مقدمة", "branch": "مجمع الفروع", "prior": 27600, "current": 18400, "explanation": "إطفاء شهري منتظم", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير", "driverAmount": 9200, "nature": "متكرر", "evidenceRef": "جدول مقدمات"}, {"id": "TB06", "account": "موردون", "branch": "مجمع الفروع", "prior": 176500, "current": 231800, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير", "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}, {"id": "TB07", "account": "مصروفات مستحقة", "branch": "مجمع الفروع", "prior": 32100, "current": 48900, "explanation": "مرافق وصيانة مستحقة", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير", "driverAmount": 15000, "nature": "توقيت", "evidenceRef": "فواتير مرافق وصيانة"}, {"id": "TB08", "account": "سلف موظفين", "branch": "مجمع الفروع", "prior": 19800, "current": 12400, "explanation": "خصم سلف من رواتب الشهر", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير", "driverAmount": 7000, "nature": "متكرر", "evidenceRef": "كشف سلف"}, {"id": "TB09", "account": "إيرادات مبيعات", "branch": "مجمع الفروع", "prior": 842000, "current": 918500, "explanation": "نمو مبيعات فرع الشمال", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "تم التفسير", "driverAmount": 60000, "nature": "مرة واحدة", "evidenceRef": "تقرير مبيعات فرع الشمال"}, {"id": "TB10", "account": "تكلفة مواد مستهلكة", "branch": "مجمع الفروع", "prior": 286400, "current": 341900, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير", "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}, {"id": "TB11", "account": "مصروفات تشغيل", "branch": "مجمع الفروع", "prior": 198700, "current": 207300, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير", "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}, {"id": "TB12", "account": "عمولات منصات وبنوك", "branch": "مجمع الفروع", "prior": 31200, "current": 39850, "explanation": "", "owner": "محاسب التقارير", "dueDay": 3, "commentStatus": "بانتظار التفسير", "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}], "pnl": [{"id": "PL01", "line": "إيرادات المبيعات", "branch": "فرع الشمال", "budget": 340000, "actual": 371200, "owner": "محاسب التقارير", "explanation": "حملة موسمية ناجحة", "status": "تم التفسير", "dueDay": 4, "driverAmount": 28000, "nature": "مرة واحدة", "evidenceRef": "تقرير حملة موسمية"}, {"id": "PL02", "line": "إيرادات المبيعات", "branch": "فرع الجنوب", "budget": 295000, "actual": 281400, "owner": "محاسب التقارير", "explanation": "", "status": "بانتظار التفسير", "dueDay": 4, "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}, {"id": "PL03", "line": "إيرادات المبيعات", "branch": "فرع الوسط", "budget": 260000, "actual": 265900, "owner": "محاسب التقارير", "explanation": "ضمن النطاق المقبول", "status": "تم التفسير", "dueDay": 4, "driverAmount": 5900, "nature": "متكرر", "evidenceRef": "تقرير مبيعات"}, {"id": "PL04", "line": "تكلفة المواد", "branch": "فرع الشمال", "budget": 108800, "actual": 126500, "owner": "محاسب الفرع", "explanation": "", "status": "بانتظار التفسير", "dueDay": 4, "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}, {"id": "PL05", "line": "تكلفة المواد", "branch": "فرع الجنوب", "budget": 94400, "actual": 101200, "owner": "محاسب الفرع", "explanation": "ارتفاع أسعار خامات", "status": "تم التفسير", "dueDay": 4, "driverAmount": 5000, "nature": "متكرر", "evidenceRef": "فواتير خامات"}, {"id": "PL06", "line": "تكلفة المواد", "branch": "فرع الوسط", "budget": 83200, "actual": 114200, "owner": "محاسب الفرع", "explanation": "", "status": "بانتظار التفسير", "dueDay": 4, "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}, {"id": "PL07", "line": "مصروفات تشغيل", "branch": "مجمع الفروع", "budget": 195000, "actual": 207300, "owner": "محاسب التقارير", "explanation": "صيانة طارئة", "status": "تم التفسير", "dueDay": 4, "driverAmount": 11000, "nature": "مرة واحدة", "evidenceRef": "فاتورة صيانة طارئة"}, {"id": "PL08", "line": "عمولات منصات وبنوك", "branch": "مجمع الفروع", "budget": 32000, "actual": 39850, "owner": "محاسب التقارير", "explanation": "", "status": "بانتظار التفسير", "dueDay": 4, "driverAmount": "", "nature": "غير مصنف", "evidenceRef": ""}], "openItems": [{"id": "O01", "type": "مستحق", "description": "فاتورة مرافق مستحقة لم تصل بعد", "branch": "فرع الجنوب", "amount": 7400, "owner": "محاسب الفرع", "dueDay": 2, "status": "مفتوح", "ageDays": 6, "carryStatus": "يحل هذا الشهر", "carryReason": ""}, {"id": "O02", "type": "مستحق", "description": "مستحقات صيانة دورية", "branch": "فرع الجنوب", "amount": 11200, "owner": "محاسب الفرع", "dueDay": 3, "status": "مفتوح", "ageDays": 12, "carryStatus": "يحل هذا الشهر", "carryReason": ""}, {"id": "O03", "type": "مقدم", "description": "تأمين مقدم يُطفأ شهريًا", "branch": "الإدارة المالية", "amount": 13500, "owner": "مساعد محاسب", "dueDay": 2, "status": "قيد المتابعة", "ageDays": 45, "carryStatus": "مرحل للشهر التالي", "carryReason": "تامين سنوي يطفا شهريا ويبقى ظاهرا بعمره الاصلي"}, {"id": "O04", "type": "مقدم", "description": "إيجار مقدم — ربع سنوي", "branch": "فرع الشمال", "amount": 36000, "owner": "محاسب التقارير", "dueDay": 2, "status": "قيد المتابعة", "ageDays": 30, "carryStatus": "مرحل للشهر التالي", "carryReason": "ايجار ربع سنوي يطفا شهريا"}, {"id": "O05", "type": "معلّق", "description": "تحصيلات بطاقات معلقة بالبنك", "branch": "فرع الوسط", "amount": 22100, "owner": "محاسب الخزينة", "dueDay": 1, "status": "مفتوح", "ageDays": 4, "carryStatus": "يحل هذا الشهر", "carryReason": ""}, {"id": "O06", "type": "معلّق", "description": "فرق نقدية قيد التحقق", "branch": "فرع الجنوب", "amount": 1350, "owner": "محاسب الفرع", "dueDay": 0, "status": "مفتوح", "ageDays": 2, "carryStatus": "يحل هذا الشهر", "carryReason": ""}, {"id": "O07", "type": "مستحق", "description": "عمولات منصات مستحقة", "branch": "الإدارة المالية", "amount": 9800, "owner": "محاسب التقارير", "dueDay": 2, "status": "قيد المتابعة", "ageDays": 8, "carryStatus": "يحل هذا الشهر", "carryReason": ""}, {"id": "O08", "type": "معلّق", "description": "شيك مورد لم يُصرف بعد", "branch": "الإدارة المالية", "amount": 15400, "owner": "محاسب الخزينة", "dueDay": 4, "status": "قيد المتابعة", "ageDays": 15, "carryStatus": "غير محدد", "carryReason": ""}], "evidence": [{"id": "E01", "document": "كشف مبيعات وتحصيلات — فرع الشمال", "branch": "فرع الشمال", "status": "مستلم", "owner": "محاسب الفرع", "linkedTask": "T01"}, {"id": "E02", "document": "كشف مبيعات وتحصيلات — فرع الجنوب", "branch": "فرع الجنوب", "status": "مستلم", "owner": "محاسب الفرع", "linkedTask": "T02"}, {"id": "E03", "document": "كشف مبيعات وتحصيلات — فرع الوسط", "branch": "فرع الوسط", "status": "ناقص", "owner": "محاسب الفرع", "linkedTask": "T03"}, {"id": "E04", "document": "محاضر عدّ نقدية الفروع", "branch": "مجمع الفروع", "status": "قيد المراجعة", "owner": "محاسب الخزينة", "linkedTask": "T04"}, {"id": "E05", "document": "كشوف جرد موقعة — فرع الشمال", "branch": "فرع الشمال", "status": "مستلم", "owner": "أمين مخزن", "linkedTask": "T06"}, {"id": "E06", "document": "كشوف جرد موقعة — فرع الجنوب", "branch": "فرع الجنوب", "status": "قيد المراجعة", "owner": "أمين مخزن", "linkedTask": "T07"}, {"id": "E07", "document": "كشوف جرد موقعة — فرع الوسط", "branch": "فرع الوسط", "status": "ناقص", "owner": "أمين مخزن", "linkedTask": "T08"}, {"id": "E08", "document": "كشوف عمولات المنصات", "branch": "الإدارة المالية", "status": "قيد المراجعة", "owner": "محاسب التقارير", "linkedTask": "T09"}, {"id": "E09", "document": "كشف سلف وخصومات الشهر", "branch": "الإدارة المالية", "status": "مستلم", "owner": "محاسب التقارير", "linkedTask": "T10"}, {"id": "E10", "document": "كشوف بنك الشهر", "branch": "الإدارة المالية", "status": "ناقص", "owner": "محاسب الخزينة", "linkedTask": "T16"}], "schedules": [{"id": "S01", "type": "مستحق", "name": "مرافق مستحقة", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "opening": 32100, "additions": 18500, "monthlyAmount": 16800, "recognized": 16800, "status": "تم الاعتراف", "dueDay": 2, "riskTier": "عالية", "certStatus": "معتمد", "certifier": "محاسب التقارير"}, {"id": "S02", "type": "مقدم", "name": "تأمين مقدم", "branch": "الإدارة المالية", "owner": "مساعد محاسب", "opening": 18400, "additions": 0, "monthlyAmount": 4600, "recognized": 4600, "status": "تم الاعتراف", "dueDay": 2, "riskTier": "منخفضة", "certStatus": "معتمد", "certifier": "محاسب التقارير"}, {"id": "S03", "type": "مقدم", "name": "إيجار مقدم فرع الشمال", "branch": "فرع الشمال", "owner": "محاسب التقارير", "opening": 36000, "additions": 0, "monthlyAmount": 12000, "recognized": 12000, "status": "تم الاعتراف", "dueDay": 2, "riskTier": "متوسطة", "certStatus": "معتمد مع بنود مرحلة", "certifier": "مدير مالي"}, {"id": "S04", "type": "اهلاك", "name": "اهلاك معدات مطبخ", "branch": "مجمع الفروع", "owner": "محاسب التقارير", "opening": 148500, "additions": 0, "monthlyAmount": 8250, "recognized": 8250, "status": "تم الاعتراف", "dueDay": 3, "riskTier": "متوسطة", "certStatus": "معتمد", "certifier": "مدير مالي"}, {"id": "S05", "type": "مستحق", "name": "صيانة دورية مستحقة", "branch": "فرع الجنوب", "owner": "محاسب الفرع", "opening": 11200, "additions": 5600, "monthlyAmount": 5600, "recognized": 0, "status": "لم يبدأ", "dueDay": 3, "riskTier": "عالية", "certStatus": "غير معتمد", "certifier": ""}, {"id": "S06", "type": "اهلاك", "name": "اهلاك اثاث وتجهيزات", "branch": "مجمع الفروع", "owner": "مساعد محاسب", "opening": 67200, "additions": 0, "monthlyAmount": 4200, "recognized": 0, "status": "قيد التنفيذ", "dueDay": 3, "riskTier": "متوسطة", "certStatus": "غير معتمد", "certifier": ""}], "lockedMonths": [], "auditLog": []};
 "use strict";
-/* Month-End Reporting Control Tower v2 (2026-12-27) — pure logic, Node-testable.
+/* Month-End Reporting Control Tower v3 (2026-12-27) — pure logic, Node-testable.
    Reporting coordination only: no posting engine, no full-close ownership claim. */
 const TowerLogic = (() => {
-const VERSION = "v2 2026-12-27";
+const VERSION = "v3 2026-12-28";
 const APP_ID = "month-end-reporting-control-tower";
 const ENTITIES = ["tasks","calendar","journals","tb","pnl","openItems","schedules","evidence"];
 const TASK_STATUSES = ["لم تبدأ","قيد التنفيذ","مكتملة","محظورة"];
@@ -235,13 +251,17 @@ const OPEN_STATUSES = ["مفتوح","قيد المتابعة","مغلق"];
 const EV_STATUSES = ["مستلم","ناقص","قيد المراجعة"];
 const SCHED_TYPES = ["مستحق","مقدم","اهلاك"];
 const SCHED_STATUSES = ["لم يبدأ","قيد التنفيذ","تم الاعتراف","مكتمل"];
+const FLUX_NATURES = ["غير مصنف","متكرر","مرة واحدة","توقيت"];
+const CERT_STATUSES = ["غير معتمد","معتمد","معتمد مع بنود مرحلة","محظور"];
+const RISK_TIERS = ["عالية","متوسطة","منخفضة"];
+const CARRY_STATUSES = ["غير محدد","يحل هذا الشهر","مرحل للشهر التالي","مغلق"];
 const clone = o => JSON.parse(JSON.stringify(o));
 const num = v => (v === null || v === undefined || v === "") ? NaN : Number(v);
 const txt = v => String(v ?? "").trim();
 const round2 = n => Math.round(n * 100) / 100;
 
 function emptyState() {
-  return { version: 2, mode: "empty", month: "", period: "", asOfDay: 1,
+  return { version: 3, mode: "empty", month: "", period: "", asOfDay: 1,
     thresholdPct: 15, materiality: 10000, tasks: [], calendar: [], journals: [],
     tb: [], pnl: [], openItems: [], schedules: [], evidence: [],
     lockedMonths: [], auditLog: [] };
@@ -249,7 +269,7 @@ function emptyState() {
 function migrateState(s) {
   if (!s || typeof s !== "object" || Array.isArray(s)) throw new Error("بيانات غير صالحة");
   const st = Object.assign(emptyState(), clone(s));
-  st.version = 2;
+  st.version = 3;
   if (!["empty","sample","real"].includes(st.mode))
     st.mode = ENTITIES.some(e => Array.isArray(st[e]) && st[e].length) ? "real" : "empty";
   ENTITIES.forEach(e => { if (!Array.isArray(st[e])) st[e] = []; });
@@ -262,6 +282,12 @@ function migrateState(s) {
     r.commentStatus = r.commentStatus || (txt(r.explanation) ? "تم التفسير" : "بانتظار التفسير"); });
   st.pnl.forEach((r, i) => { r.id = r.id || ("PL" + String(i + 1).padStart(2, "0"));
     r.dueDay = (r.dueDay ?? 4); });
+  st.tb.concat(st.pnl).forEach(r => { if (r.driverAmount === undefined) r.driverAmount = "";
+    r.nature = r.nature || "غير مصنف"; r.evidenceRef = r.evidenceRef || ""; });
+  st.openItems.forEach(o => { o.carryStatus = o.carryStatus || "غير محدد";
+    o.carryReason = o.carryReason || ""; });
+  st.schedules.forEach(x => { x.riskTier = x.riskTier || "متوسطة";
+    x.certStatus = x.certStatus || "غير معتمد"; x.certifier = x.certifier || ""; });
   if (!st.month && /2026/.test(String(st.period || ""))) st.month = "2026-12";
   return st;
 }
@@ -283,6 +309,125 @@ function scheduleRemainingMonths(s) {
   return (c > 0 && m > 0) ? Math.ceil(c / m) : 0;
 }
 
+function agingBucket(age) {
+  const a = +age || 0;
+  return a <= 30 ? "0-30" : a <= 60 ? "31-60" : a <= 90 ? "61-90" : "فوق 90";
+}
+function openEscalation(o, materiality) {
+  if (o.status === "مغلق") return "مغلق";
+  const a = +o.ageDays || 0, big = Math.abs(+o.amount || 0) >= (materiality || 0);
+  if (a > 90 || (a > 60 && big)) return "تصعيد مدير مالي";
+  if (a > 60 || (a > 30 && big)) return "تصعيد مسؤول اعلى";
+  if (a > 30) return "متابعة موثقة بسبب";
+  return "متابعة عادية";
+}
+function fluxQuality(row, variance, flagged) {
+  if (!flagged) return { label: "غير مطلوب", score: 4, coveragePct: 100, missing: [] };
+  const missing = [];
+  if (!txt(row.explanation)) missing.push("سبب مكتوب");
+  const drv = num(row.driverAmount), av = Math.abs(variance);
+  const coverage = (isFinite(drv) && av > 0) ? Math.min(100, Math.abs(drv) / av * 100) : 0;
+  if (!(coverage >= 80)) missing.push("مبلغ محرك يغطي 80% من الحركة");
+  if (!row.nature || row.nature === "غير مصنف") missing.push("طبيعة الحركة");
+  if (!txt(row.evidenceRef)) missing.push("مرجع دليل");
+  const score = 4 - missing.length;
+  const label = !txt(row.explanation) ? "مفقود" : score === 4 ? "كامل" : score >= 2 ? "جزئي" : "ضعيف";
+  return { label, score, coveragePct: round2(coverage), missing };
+}
+function taskGraph(d) {
+  const byId = {}; d.tasks.forEach(t => { byId[t.id] = t; });
+  const dependents = {}; d.tasks.forEach(t => { dependents[t.id] = []; });
+  d.tasks.forEach(t => { if (t.dependsOn && dependents[t.dependsOn]) dependents[t.dependsOn].push(t.id); });
+  const depthMemo = {}, downMemo = {};
+  const depth = (id, seen) => {
+    if (depthMemo[id] !== undefined) return depthMemo[id];
+    if (seen.has(id)) return 0;
+    seen.add(id);
+    const dep = byId[id] && byId[id].dependsOn;
+    const v = (dep && byId[dep]) ? depth(dep, seen) + 1 : 1;
+    seen.delete(id); depthMemo[id] = v; return v;
+  };
+  const downLen = (id, seen) => {
+    if (downMemo[id] !== undefined) return downMemo[id];
+    if (seen.has(id)) return 0;
+    seen.add(id);
+    const kids = dependents[id] || [];
+    const v = kids.length ? Math.max(...kids.map(k => downLen(k, seen))) + 1 : 1;
+    seen.delete(id); downMemo[id] = v; return v;
+  };
+  const downstreamCount = id => {
+    const seen = new Set(), stack = [...(dependents[id] || [])];
+    while (stack.length) { const x = stack.pop();
+      if (!seen.has(x)) { seen.add(x); stack.push(...(dependents[x] || [])); } }
+    return seen.size;
+  };
+  const longest = d.tasks.length ? Math.max(...d.tasks.map(t => depth(t.id, new Set()))) : 0;
+  const perTask = {};
+  d.tasks.forEach(t => {
+    const dep = depth(t.id, new Set()), dl = downLen(t.id, new Set());
+    const ev = d.evidence.filter(e => e.linkedTask === t.id);
+    const evOk = ev.filter(e => e.status === "مستلم").length;
+    const daysLate = (t.status !== "مكتملة") ? Math.max(0, (+d.asOfDay || 0) - (+t.dueDay || 0)) : 0;
+    const critical = longest > 0 && (dep + dl - 1) === longest;
+    perTask[t.id] = { depth: dep, downstream: downstreamCount(t.id), critical, daysLate,
+      evidenceTotal: ev.length, evidenceReceived: evOk,
+      evidencePct: ev.length ? round2(evOk / ev.length * 100) : null,
+      escalationLevel: t.status === "مكتملة" ? "منجزة"
+        : (t.status === "محظورة" && critical) || daysLate >= 3 ? "تصعيد مدير"
+        : t.status === "محظورة" || daysLate >= 1 || critical ? "تصعيد مسؤول"
+        : "متابعة عادية" };
+  });
+  const criticalIds = d.tasks.filter(t => perTask[t.id].critical).map(t => t.id);
+  const chain = criticalIds.slice().sort((a, b) => perTask[a].depth - perTask[b].depth);
+  return { longest, criticalIds, chain, perTask };
+}
+function readinessGate(d) {
+  const g = taskGraph(d), blockers = [];
+  if (!d.tasks.length) blockers.push("لا مهام بعد: البوابة لا تمر على بيانات فارغة");
+  d.tasks.forEach(t => { const info = g.perTask[t.id];
+    if (info.critical && t.status === "محظورة") blockers.push("مهمة حرجة محظورة: " + t.id + " " + t.title);
+    else if (info.critical && info.daysLate > 0) blockers.push("مهمة حرجة متأخرة " + info.daysLate + " يوم: " + t.id + " " + t.title);
+    if (t.status === "مكتملة" && info.evidenceTotal > 0 && info.evidenceReceived < info.evidenceTotal)
+      blockers.push("مهمة مكتملة وادلتها غير مكتملة (" + info.evidenceReceived + "/" + info.evidenceTotal + "): " + t.id);
+  });
+  d.journals.filter(j => Math.abs(+j.debit - +j.credit) > 0.005)
+    .forEach(j => blockers.push("قيد غير متوازن: " + j.ref));
+  d.tb.forEach(r => { const q = fluxQuality(r, +r.current - +r.prior,
+      isFlagged(+r.prior, +r.current, d.thresholdPct, d.materiality));
+    if (["مفقود","ضعيف"].includes(q.label)) blockers.push("جودة تفسير ميزان " + q.label + ": " + r.account); });
+  d.pnl.forEach(r => { const q = fluxQuality(r, +r.actual - +r.budget,
+      isFlagged(+r.budget, +r.actual, d.thresholdPct, d.materiality));
+    if (["مفقود","ضعيف"].includes(q.label)) blockers.push("جودة تفسير تباين " + q.label + ": " + r.line + " — " + r.branch); });
+  (d.schedules || []).forEach(x => {
+    if (x.certStatus === "محظور") blockers.push("جدول تسوية محظور الاعتماد: " + x.name);
+    else if (x.riskTier === "عالية" && !["معتمد","معتمد مع بنود مرحلة"].includes(x.certStatus))
+      blockers.push("جدول عالي المخاطرة غير معتمد: " + x.name); });
+  d.openItems.filter(o => o.status !== "مغلق").forEach(o => {
+    if ((+o.ageDays || 0) > 90) blockers.push("بند مفتوح فوق 90 يوم: " + o.description);
+    else if ((+o.ageDays || 0) > 60 && o.carryStatus === "غير محدد")
+      blockers.push("بند فوق 60 يوم بلا قرار ترحيل: " + o.description);
+    if (o.carryStatus === "مرحل للشهر التالي" && !txt(o.carryReason))
+      blockers.push("بند مرحل بلا سبب موثق: " + o.description); });
+  d.calendar.filter(c => c.status !== "تم التسليم" && +c.dueDay < +d.asOfDay)
+    .forEach(c => blockers.push("تقرير فرع فات موعده ولم يسلم: " + c.report + " — " + c.branch));
+  const cert = (d.schedules || []).filter(x =>
+    ["معتمد","معتمد مع بنود مرحلة"].includes(x.certStatus)).length;
+  const fluxRows = d.tb.map(r => fluxQuality(r, +r.current - +r.prior,
+      isFlagged(+r.prior, +r.current, d.thresholdPct, d.materiality)))
+    .concat(d.pnl.map(r => fluxQuality(r, +r.actual - +r.budget,
+      isFlagged(+r.budget, +r.actual, d.thresholdPct, d.materiality))))
+    .filter(q => q.label !== "غير مطلوب");
+  return { pass: blockers.length === 0, blockers, graph: g,
+    criticalTotal: g.criticalIds.length,
+    criticalDone: g.criticalIds.filter(id => (d.tasks.find(t => t.id === id) || {}).status === "مكتملة").length,
+    certCount: cert, certTotal: (d.schedules || []).length,
+    fluxFlagged: fluxRows.length,
+    fluxComplete: fluxRows.filter(q => q.label === "كامل").length,
+    fluxPartial: fluxRows.filter(q => q.label === "جزئي").length,
+    fluxWeak: fluxRows.filter(q => ["ضعيف","مفقود"].includes(q.label)).length,
+    aged60: d.openItems.filter(o => o.status !== "مغلق" && (+o.ageDays || 0) > 60).length,
+    carryForward: d.openItems.filter(o => o.status !== "مغلق" && o.carryStatus === "مرحل للشهر التالي").length };
+}
 function computeKPIs(d) {
   const asOf = d.asOfDay;
   const totW = d.tasks.reduce((s, t) => s + (+t.weight || 0), 0);
@@ -301,6 +446,7 @@ function computeKPIs(d) {
   const calOnTime = calSubmitted.filter(c => c.submittedDay !== null && c.submittedDay !== "" &&
                                              +c.submittedDay <= +c.dueDay);
   const sched = d.schedules || [];
+  const gateInfo = readinessGate(d);
   return {
     readinessPct: totW ? doneW / totW * 100 : 0,
     doneWeight: doneW, totalWeight: totW,
@@ -328,6 +474,13 @@ function computeKPIs(d) {
     schedAdditions: round2(sched.reduce((s, x) => s + (+x.additions || 0), 0)),
     schedRecognized: round2(sched.reduce((s, x) => s + (+x.recognized || 0), 0)),
     schedClosing: round2(sched.reduce((s, x) => s + scheduleClosing(x), 0)),
+    gatePass: gateInfo.pass ? 1 : 0,
+    gateBlockers: gateInfo.blockers.length,
+    criticalTotal: gateInfo.criticalTotal,
+    criticalDone: gateInfo.criticalDone,
+    certCount: gateInfo.certCount, certTotal: gateInfo.certTotal,
+    fluxComplete: gateInfo.fluxComplete, fluxFlagged: gateInfo.fluxFlagged,
+    aged60: gateInfo.aged60, carryForward: gateInfo.carryForward,
     attention: overdue.length + blocked.length + tbUnexplained.length +
                pnlUnexplained.length + evMissing.length + unbalanced.length
   };
@@ -401,7 +554,19 @@ function zeroChecks(d, k) {
     ["مجموع حالات الأدلة − إجمالي الأدلة", evSum - k.evidenceTotal],
     ["قيود غير متوازنة (يجب أن تكون صفرًا قبل الترحيل)", k.jUnbalanced],
     ["جداول التسوية: معترف به + ختامي − افتتاحي − اضافات", schedRoll],
-    ["اوزان مكونات حزمة التقارير − 100", packW - 100]
+    ["اوزان مكونات حزمة التقارير − 100", packW - 100],
+    ["مهام حرجة (مكتملة+غير مكتملة) − كل الحرجة",
+      (() => { const gt = readinessGate(d);
+        return gt.criticalDone + (gt.criticalTotal - gt.criticalDone) - gt.criticalTotal; })()],
+    ["حالات اعتماد الجداول − إجمالي الجداول",
+      CERT_STATUSES.reduce((s, st) => s + (d.schedules || []).filter(x => (x.certStatus || "غير معتمد") === st).length, 0) - (d.schedules || []).length],
+    ["فئات عمر البنود غير المغلقة − عددها",
+      ["0-30","31-60","61-90","فوق 90"].reduce((s, b) =>
+        s + d.openItems.filter(o => o.status !== "مغلق" && agingBucket(o.ageDays) === b).length, 0)
+        - d.openItems.filter(o => o.status !== "مغلق").length],
+    ["جودة تفسير (كامل+جزئي+ضعيف/مفقود) − المعلم",
+      (() => { const gt = readinessGate(d);
+        return gt.fluxComplete + gt.fluxPartial + gt.fluxWeak - gt.fluxFlagged; })()]
   ];
 }
 
@@ -455,17 +620,32 @@ function validateRow(entity, row, st, selfIndex) {
     day("dueDay", "موعد التفسير"); statusIn("commentStatus", COMMENT_STATUSES, "حالة التفسير");
     if (["تم التفسير","تمت مراجعة التفسير"].includes(row.commentStatus))
       req("explanation", "نص التفسير");
+    if (row.nature && !FLUX_NATURES.includes(row.nature)) errs.push("طبيعة الحركة غير معروفة: " + row.nature);
+    if (row.driverAmount !== "" && row.driverAmount !== null && row.driverAmount !== undefined &&
+        (!isFinite(num(row.driverAmount)) || num(row.driverAmount) < 0))
+      errs.push("مبلغ المحرك يجب ان يكون رقما لا يقل عن صفر");
+    if (row.commentStatus === "تمت مراجعة التفسير" && !txt(row.evidenceRef))
+      errs.push("مرجع الدليل مطلوب للتفسير المراجع");
   } else if (entity === "pnl") {
     req("line", "البند"); req("branch", "الفرع"); req("owner", "مسؤول التفسير");
     amt("budget", "الموازنة"); amt("actual", "الفعلي");
     day("dueDay", "موعد التفسير"); statusIn("status", COMMENT_STATUSES, "حالة التفسير");
     if (["تم التفسير","تمت مراجعة التفسير"].includes(row.status))
       req("explanation", "نص التفسير");
+    if (row.nature && !FLUX_NATURES.includes(row.nature)) errs.push("طبيعة الحركة غير معروفة: " + row.nature);
+    if (row.driverAmount !== "" && row.driverAmount !== null && row.driverAmount !== undefined &&
+        (!isFinite(num(row.driverAmount)) || num(row.driverAmount) < 0))
+      errs.push("مبلغ المحرك يجب ان يكون رقما لا يقل عن صفر");
+    if (row.status === "تمت مراجعة التفسير" && !txt(row.evidenceRef))
+      errs.push("مرجع الدليل مطلوب للتفسير المراجع");
   } else if (entity === "openItems") {
     statusIn("type", OPEN_TYPES, "نوع البند"); req("description", "بيان البند");
     req("branch", "الفرع"); req("owner", "المسؤول");
     amt("amount", "المبلغ", 0.01); day("dueDay", "يوم الاستحقاق");
     statusIn("status", OPEN_STATUSES, "حالة البند");
+    if (row.carryStatus && !CARRY_STATUSES.includes(row.carryStatus))
+      errs.push("قرار الترحيل غير معروف: " + row.carryStatus);
+    if (row.carryStatus === "مرحل للشهر التالي") req("carryReason", "سبب الترحيل للشهر التالي");
     const age = num(row.ageDays);
     if (!Number.isInteger(age) || age < 0) errs.push("العمر بالايام يجب ان يكون عددا صحيحا لا يقل عن صفر");
   } else if (entity === "schedules") {
@@ -476,6 +656,15 @@ function validateRow(entity, row, st, selfIndex) {
     day("dueDay", "يوم الاستحقاق"); statusIn("status", SCHED_STATUSES, "حالة الجدول");
     if (num(row.recognized) > num(row.opening) + num(row.additions) + 0.005)
       errs.push("المعترف به يتجاوز الافتتاحي + الاضافات");
+    if (row.riskTier && !RISK_TIERS.includes(row.riskTier)) errs.push("درجة المخاطرة غير معروفة: " + row.riskTier);
+    if (row.certStatus && !CERT_STATUSES.includes(row.certStatus)) errs.push("حالة الاعتماد غير معروفة: " + row.certStatus);
+    if (["معتمد","معتمد مع بنود مرحلة"].includes(row.certStatus)) {
+      req("certifier", "معتمد جدول التسوية");
+      if (txt(row.certifier) && txt(row.certifier) === txt(row.owner))
+        errs.push("المعتمد يجب ان يكون غير المسؤول عن الجدول");
+      if (!["تم الاعتراف","مكتمل"].includes(row.status))
+        errs.push("لا يعتمد جدول لم يعترف به بعد");
+    }
     if (scheduleClosing(row) > 0.005 && !(num(row.monthlyAmount) > 0))
       errs.push("القيمة الشهرية مطلوبة ما دام هناك رصيد متبق");
   } else if (entity === "evidence") {
@@ -494,6 +683,10 @@ function validateState(st) {
     st[e].forEach((row, i) => validateRow(e, row, st, i)
       .forEach(m => errs.push(e + " صف " + (i + 1) + ": " + m)));
   });
+  (st.tasks || []).forEach(t => { const seen = new Set(); let cur = t;
+    while (cur && cur.dependsOn) { if (seen.has(cur.id)) {
+      errs.push("دورة اعتماديات في المهام عند " + t.id); break; }
+      seen.add(cur.id); cur = st.tasks.find(x => x.id === cur.dependsOn); } });
   if (st.month && !/^\d{4}-\d{2}$/.test(st.month)) errs.push("الشهر يجب ان يكون YYYY-MM");
   (st.lockedMonths || []).forEach(m => {
     if (!/^\d{4}-\d{2}$/.test(m)) errs.push("شهر مقفل بصيغة خاطئة: " + m); });
@@ -552,7 +745,15 @@ const ALIASES = {
   document: ["document","المستند"], linkedTask: ["linked task","linkedtask","المهمة المرتبطة"],
   name: ["name","الاسم","اسم الجدول"], opening: ["opening","الافتتاحي","الرصيد الافتتاحي"],
   additions: ["additions","الاضافات"], monthlyAmount: ["monthly amount","monthlyamount","القيمة الشهرية"],
-  recognized: ["recognized","المعترف به","المعترف به هذا الشهر"]
+  recognized: ["recognized","المعترف به","المعترف به هذا الشهر"],
+  driverAmount: ["driver amount","driveramount","مبلغ المحرك","مبلغ السبب"],
+  nature: ["nature","طبيعة الحركة","الطبيعة"],
+  evidenceRef: ["evidence ref","evidenceref","مرجع الدليل"],
+  carryStatus: ["carry status","carrystatus","قرار الترحيل","الترحيل"],
+  carryReason: ["carry reason","carryreason","سبب الترحيل"],
+  riskTier: ["risk tier","risktier","درجة المخاطرة","المخاطرة"],
+  certStatus: ["cert status","certstatus","حالة الاعتماد","الاعتماد"],
+  certifier: ["certifier","المعتمد","معتمد الجدول"]
 };
 const KIND_MAP = { task:"tasks", tasks:"tasks", "مهمة":"tasks", "مهام":"tasks",
   calendar:"calendar", report:"calendar", "تقويم":"calendar", "تقرير فرع":"calendar",
@@ -572,15 +773,15 @@ function parseAmountAr(v) {
   const n = parseFloat(s); return round2(neg ? -Math.abs(n) : n);
 }
 const NUM_FIELDS = ["dueDay","weight","submittedDay","debit","credit","prior","current",
-  "budget","actual","amount","ageDays","opening","additions","monthlyAmount","recognized"];
+  "budget","actual","amount","ageDays","opening","additions","monthlyAmount","recognized","driverAmount"];
 const ENTITY_FIELDS = {
   tasks: ["id","title","branch","owner","category","dueDay","status","weight","blocker","evidence","dependsOn","nextStep","escalation"],
   calendar: ["id","branch","report","dueDay","status","submittedDay"],
   journals: ["id","ref","description","branch","debit","credit","status","preparer","reviewer","dueDay"],
-  tb: ["id","account","branch","prior","current","explanation","owner","dueDay","commentStatus"],
-  pnl: ["id","line","branch","budget","actual","owner","explanation","status","dueDay"],
-  openItems: ["id","type","description","branch","amount","owner","dueDay","status","ageDays"],
-  schedules: ["id","type","name","branch","owner","opening","additions","monthlyAmount","recognized","status","dueDay"],
+  tb: ["id","account","branch","prior","current","explanation","owner","dueDay","commentStatus","driverAmount","nature","evidenceRef"],
+  pnl: ["id","line","branch","budget","actual","owner","explanation","status","dueDay","driverAmount","nature","evidenceRef"],
+  openItems: ["id","type","description","branch","amount","owner","dueDay","status","ageDays","carryStatus","carryReason"],
+  schedules: ["id","type","name","branch","owner","opening","additions","monthlyAmount","recognized","status","dueDay","riskTier","certStatus","certifier"],
   evidence: ["id","document","branch","status","owner","linkedTask"]
 };
 const DEFAULT_STATUS = { tasks:"لم تبدأ", calendar:"لم يبدأ", journals:"مسودة",
@@ -633,6 +834,10 @@ function importPreview(rows, st) {
     if (kind !== "tb" && !rec.status) rec.status = DEFAULT_STATUS[kind];
     if (kind === "openItems" && !rec.type) rec.type = "مستحق";
     if (kind === "schedules" && !rec.type) rec.type = "مستحق";
+    if ((kind === "tb" || kind === "pnl") && !rec.nature) rec.nature = "غير مصنف";
+    if (kind === "openItems" && !rec.carryStatus) rec.carryStatus = "غير محدد";
+    if (kind === "schedules") { if (!rec.riskTier) rec.riskTier = "متوسطة";
+      if (!rec.certStatus) rec.certStatus = "غير معتمد"; }
     const errs = validateRow(kind, rec, work, -1);
     if (errs.length) rejected.push({ row: rowNo, errors: errs });
     else { work[kind].push(rec); accepted.push({ entity: kind, row: rec }); }
@@ -648,12 +853,12 @@ function applyImport(st, preview) {
 
 /* ---------------- backup ---------------- */
 function makeBackup(st) {
-  return { app: APP_ID, version: 2, exportedAt: new Date().toISOString(), state: clone(st) };
+  return { app: APP_ID, version: 3, exportedAt: new Date().toISOString(), state: clone(st) };
 }
 function restoreBackup(obj) {
   if (!obj || typeof obj !== "object") throw new Error("ملف النسخة غير صالح");
   if (obj.app !== APP_ID) throw new Error("هذه النسخة من تطبيق اخر ولا تقبل هنا");
-  if (![1, 2].includes(obj.version)) throw new Error("اصدار النسخة غير مدعوم");
+  if (![1, 2, 3].includes(obj.version)) throw new Error("اصدار النسخة غير مدعوم");
   if (!obj.state || typeof obj.state !== "object") throw new Error("النسخة بلا حالة بيانات");
   const st = migrateState(obj.state);
   const errs = validateState(st);
@@ -667,7 +872,7 @@ function unifiedCsv(st) {
     "blocker","evidence","dependsOn","nextStep","escalation","report","submittedDay","ref",
     "description","debit","credit","preparer","reviewer","account","prior","current","explanation",
     "commentStatus","line","budget","actual","type","amount","ageDays","document","linkedTask",
-    "name","opening","additions","monthlyAmount","recognized"];
+    "name","opening","additions","monthlyAmount","recognized","driverAmount","nature","evidenceRef","carryStatus","carryReason","riskTier","certStatus","certifier"];
   const rows = [head];
   const kindName = { tasks:"task", calendar:"calendar", journals:"journal", tb:"tb",
     pnl:"pnl", openItems:"open", schedules:"schedule", evidence:"evidence" };
@@ -693,21 +898,26 @@ function exportSheets(st) {
       ["مهام مكتملة", k.tasksDone + " / " + k.tasksTotal], ["مهام متأخرة", k.overdue],
       ["مهام محظورة", k.blocked], ["قيود غير متوازنة", k.jUnbalanced],
       ["بنود مفتوحة", k.openAmount], ["ادلة ناقصة", k.evidenceMissing],
-      ["جداول تسوية ختامي", k.schedClosing]] },
+      ["جداول تسوية ختامي", k.schedClosing],
+      ["بوابة الجاهزية", k.gatePass ? "تمر" : "محظورة"], ["عوائق البوابة", k.gateBlockers],
+      ["مهام حرجة مكتملة", k.criticalDone + " / " + k.criticalTotal],
+      ["جداول معتمدة", k.certCount + " / " + k.certTotal],
+      ["تفسيرات كاملة الجودة", k.fluxComplete + " / " + k.fluxFlagged],
+      ["بنود فوق 60 يوم", k.aged60], ["بنود مرحلة للشهر التالي", k.carryForward]] },
     { name: "المهام", rows: [["id","title","branch","owner","category","dueDay","status","weight","blocker","evidence","dependsOn","nextStep","escalation"]]
       .concat(st.tasks.map(t => [t.id,t.title,t.branch,t.owner,t.category,day(t.dueDay),t.status,+t.weight||0,t.blocker||"",t.evidence||"",t.dependsOn||"",t.nextStep||"",t.escalation||""])) },
     { name: "تقويم الفروع", rows: [["id","branch","report","dueDay","status","submittedDay"]]
       .concat(st.calendar.map(c => [c.id,c.branch,c.report,day(c.dueDay),c.status,day(c.submittedDay)])) },
     { name: "القيود", rows: [["id","ref","description","branch","debit","credit","status","preparer","reviewer","dueDay"]]
       .concat(st.journals.map(j => [j.id,j.ref,j.description,j.branch,+j.debit||0,+j.credit||0,j.status,j.preparer,j.reviewer||"",day(j.dueDay)])) },
-    { name: "ميزان المراجعة", rows: [["id","account","branch","prior","current","explanation","owner","dueDay","commentStatus"]]
-      .concat(st.tb.map(r => [r.id,r.account,r.branch,+r.prior||0,+r.current||0,r.explanation||"",r.owner||"",day(r.dueDay),r.commentStatus||""])) },
-    { name: "تباينات الارباح والخسائر", rows: [["id","line","branch","budget","actual","owner","explanation","status","dueDay"]]
-      .concat(st.pnl.map(r => [r.id,r.line,r.branch,+r.budget||0,+r.actual||0,r.owner,r.explanation||"",r.status,day(r.dueDay)])) },
-    { name: "البنود المفتوحة", rows: [["id","type","description","branch","amount","owner","dueDay","status","ageDays"]]
-      .concat(st.openItems.map(o => [o.id,o.type,o.description,o.branch,+o.amount||0,o.owner,day(o.dueDay),o.status,+o.ageDays||0])) },
-    { name: "جداول التسوية", rows: [["id","type","name","branch","owner","opening","additions","monthlyAmount","recognized","closing","remainingMonths","status","dueDay"]]
-      .concat((st.schedules||[]).map(s => [s.id,s.type,s.name,s.branch,s.owner,+s.opening||0,+s.additions||0,+s.monthlyAmount||0,+s.recognized||0,scheduleClosing(s),scheduleRemainingMonths(s),s.status,day(s.dueDay)])) },
+    { name: "ميزان المراجعة", rows: [["id","account","branch","prior","current","explanation","owner","dueDay","commentStatus","driverAmount","nature","evidenceRef","fluxQuality"]]
+      .concat(st.tb.map(r => [r.id,r.account,r.branch,+r.prior||0,+r.current||0,r.explanation||"",r.owner||"",day(r.dueDay),r.commentStatus||"",r.driverAmount===""?"":+r.driverAmount||0,r.nature||"",r.evidenceRef||"",fluxQuality(r,+r.current-+r.prior,isFlagged(+r.prior,+r.current,st.thresholdPct,st.materiality)).label])) },
+    { name: "تباينات الارباح والخسائر", rows: [["id","line","branch","budget","actual","owner","explanation","status","dueDay","driverAmount","nature","evidenceRef","fluxQuality"]]
+      .concat(st.pnl.map(r => [r.id,r.line,r.branch,+r.budget||0,+r.actual||0,r.owner,r.explanation||"",r.status,day(r.dueDay),r.driverAmount===""?"":+r.driverAmount||0,r.nature||"",r.evidenceRef||"",fluxQuality(r,+r.actual-+r.budget,isFlagged(+r.budget,+r.actual,st.thresholdPct,st.materiality)).label])) },
+    { name: "البنود المفتوحة", rows: [["id","type","description","branch","amount","owner","dueDay","status","ageDays","agingBucket","escalation","carryStatus","carryReason"]]
+      .concat(st.openItems.map(o => [o.id,o.type,o.description,o.branch,+o.amount||0,o.owner,day(o.dueDay),o.status,+o.ageDays||0,agingBucket(o.ageDays),openEscalation(o,st.materiality),o.carryStatus||"",o.carryReason||""])) },
+    { name: "جداول التسوية", rows: [["id","type","name","branch","owner","opening","additions","monthlyAmount","recognized","closing","remainingMonths","status","dueDay","riskTier","certStatus","certifier"]]
+      .concat((st.schedules||[]).map(s => [s.id,s.type,s.name,s.branch,s.owner,+s.opening||0,+s.additions||0,+s.monthlyAmount||0,+s.recognized||0,scheduleClosing(s),scheduleRemainingMonths(s),s.status,day(s.dueDay),s.riskTier||"",s.certStatus||"",s.certifier||""])) },
     { name: "الادلة", rows: [["id","document","branch","status","owner","linkedTask"]]
       .concat(st.evidence.map(e => [e.id,e.document,e.branch,e.status,e.owner,e.linkedTask])) },
     { name: "حزمة التقارير", rows: [["المكون","الوزن","النسبة %","التفصيل"]]
@@ -717,6 +927,14 @@ function exportSheets(st) {
     { name: "القفل والتدقيق", rows: [["locked_month","at","event","detail"]]
       .concat((st.lockedMonths||[]).map(m => [m,"","شهر مقفل",""]))
       .concat((st.auditLog||[]).map(a => ["",a.at,a.event,a.detail||""])) },
+    { name: "بوابة الجاهزية", rows: [["البند","القيمة"],
+      ["حالة البوابة", readinessGate(st).pass ? "تمر" : "محظورة"],
+      ["طول المسار الحرج", readinessGate(st).graph.longest],
+      ["سلسلة المسار الحرج", readinessGate(st).graph.chain.join(" ← ")],
+      ["مهام حرجة مكتملة", readinessGate(st).criticalDone + " / " + readinessGate(st).criticalTotal],
+      ["جداول معتمدة", readinessGate(st).certCount + " / " + readinessGate(st).certTotal],
+      ["تفسيرات كاملة", readinessGate(st).fluxComplete + " / " + readinessGate(st).fluxFlagged]]
+      .concat(readinessGate(st).blockers.map(b => ["عائق بوابة", b])) },
     { name: "الفحوص", rows: [["الفحص","النتيجة"]].concat(zeroChecks(st, k)) }
   ];
 }
@@ -756,6 +974,8 @@ function buildExcelXml(sheets) {
 
 return { VERSION, APP_ID, ENTITIES, TASK_STATUSES, CAL_STATUSES, JOURNAL_STATUSES,
   COMMENT_STATUSES, OPEN_TYPES, OPEN_STATUSES, EV_STATUSES, SCHED_TYPES, SCHED_STATUSES,
+  FLUX_NATURES, CERT_STATUSES, RISK_TIERS, CARRY_STATUSES, agingBucket, openEscalation,
+  fluxQuality, taskGraph, readinessGate,
   clone, emptyState, migrateState, isLocked, pctChange, isFlagged, scheduleClosing,
   scheduleRemainingMonths, computeKPIs, packReadiness, zeroChecks, validateRow,
   validateState, parseCSV, normHeader, parseAmountAr, importPreview, applyImport,
@@ -766,7 +986,8 @@ if (typeof module !== "undefined" && module.exports) { module.exports = TowerLog
 
 if (typeof document !== "undefined") {
 const L = TowerLogic;
-const KEY = "month-end-reporting-control-tower-v2";
+const KEY = "month-end-reporting-control-tower-v3";
+const KEY_V2 = "month-end-reporting-control-tower-v2";
 const KEY_V1 = "month-end-reporting-control-tower-v1";
 let data = load();
 let filters = { search: "", branch: "الكل", owner: "الكل", status: "الكل" };
@@ -797,27 +1018,32 @@ const SCHEMAS = {
     ["prior","الشهر السابق","number"],["current","الشهر الحالي","number"],
     ["explanation","التفسير","text"],["owner","مسؤول التفسير","text"],
     ["dueDay","موعد التفسير","number"],
-    ["commentStatus","حالة التفسير","select",L.COMMENT_STATUSES]] },
+    ["commentStatus","حالة التفسير","select",L.COMMENT_STATUSES],
+    ["driverAmount","مبلغ المحرك (يغطي الحركة)","number"],["nature","طبيعة الحركة","select",L.FLUX_NATURES],
+    ["evidenceRef","مرجع الدليل","text"]] },
   pnl: { title: "سطر أرباح وخسائر", fields: [
     ["id","الكود","text"],["line","البند","text"],["branch","الفرع","text"],
     ["budget","الموازنة","number"],["actual","الفعلي","number"],
     ["owner","المسؤول عن التفسير","text"],["explanation","التفسير","text"],
     ["status","الحالة","select",L.COMMENT_STATUSES],
-    ["dueDay","موعد التفسير","number"]] },
+    ["dueDay","موعد التفسير","number"],["driverAmount","مبلغ المحرك","number"],
+    ["nature","طبيعة الحركة","select",L.FLUX_NATURES],["evidenceRef","مرجع الدليل","text"]] },
   openItems: { title: "بند مفتوح", fields: [
     ["id","الكود","text"],["type","النوع","select",L.OPEN_TYPES],
     ["description","البيان","text"],["branch","الفرع","text"],
     ["amount","المبلغ","number"],["owner","المسؤول","text"],
     ["dueDay","يوم الاستحقاق","number"],
     ["status","الحالة","select",L.OPEN_STATUSES],
-    ["ageDays","العمر بالأيام","number"]] },
+    ["ageDays","العمر بالأيام","number"],["carryStatus","قرار الترحيل","select",L.CARRY_STATUSES],
+    ["carryReason","سبب الترحيل","text"]] },
   schedules: { title: "جدول تسوية", fields: [
     ["id","الكود","text"],["type","النوع","select",L.SCHED_TYPES],
     ["name","اسم الجدول","text"],["branch","الفرع","text"],["owner","المسؤول","text"],
     ["opening","الرصيد الافتتاحي","number"],["additions","الاضافات","number"],
     ["monthlyAmount","القيمة الشهرية","number"],["recognized","المعترف به هذا الشهر","number"],
     ["status","الحالة","select",L.SCHED_STATUSES],
-    ["dueDay","يوم الاستحقاق","number"]] },
+    ["dueDay","يوم الاستحقاق","number"],["riskTier","درجة المخاطرة","select",L.RISK_TIERS],
+    ["certStatus","حالة الاعتماد","select",L.CERT_STATUSES],["certifier","المعتمد (غير المسؤول)","text"]] },
   evidence: { title: "مستند / دليل", fields: [
     ["id","الكود","text"],["document","المستند","text"],["branch","الفرع","text"],
     ["status","الحالة","select",L.EV_STATUSES],
@@ -826,8 +1052,12 @@ const SCHEMAS = {
 
 function load() {
   try {
-    const raw2 = localStorage.getItem(KEY);
-    if (raw2) return L.migrateState(JSON.parse(raw2));
+    const raw3 = localStorage.getItem(KEY);
+    if (raw3) return L.migrateState(JSON.parse(raw3));
+    const raw2 = localStorage.getItem(KEY_V2);
+    if (raw2) { const st2 = L.migrateState(JSON.parse(raw2));
+      try { localStorage.setItem(KEY, JSON.stringify(st2)); } catch (e) {}
+      return st2; }
     const raw1 = localStorage.getItem(KEY_V1);
     if (raw1) {
       const old = JSON.parse(raw1);
@@ -882,8 +1112,8 @@ function filtered() {
   return d;
 }
 function pill(status) {
-  const cls = ["مكتملة","مُرحّلة","مستلم","تم التسليم","تم التفسير","تمت مراجعة التفسير","مغلق","تم الاعتراف"].includes(status) ? "p-ok"
-    : ["محظورة","متأخر","ناقص"].includes(status) ? "p-bad"
+  const cls = ["مكتملة","مُرحّلة","مستلم","تم التسليم","تم التفسير","تمت مراجعة التفسير","مغلق","تم الاعتراف","معتمد","معتمد مع بنود مرحلة"].includes(status) ? "p-ok"
+    : ["محظورة","متأخر","ناقص","محظور"].includes(status) ? "p-bad"
     : ["قيد التنفيذ","قيد الإعداد","قيد المراجعة","قيد المتابعة","قيد الكتابة","تمت مراجعتها","بانتظار التفسير"].includes(status) ? "p-warn"
     : "p-info";
   return '<span class="pill ' + cls + '">' + esc(status) + "</span>";
@@ -910,6 +1140,7 @@ function render() {
   const d = filtered();
   const k = L.computeKPIs(d);
   const pack = L.packReadiness(d);
+  const gate = L.readinessGate(d);
   const locked = L.isLocked(data);
   const modeText = data.mode === "sample"
     ? "⚠ بيانات SAMPLE خيالية محملة اختياريا للعرض والتعلم فقط — ليست بيانات شركة حقيقية."
@@ -932,7 +1163,12 @@ function render() {
     ["بنود مفتوحة (جنيه)", fmt(k.openAmount), "gold", ""],
     ["جداول تسوية متبق (جنيه)", fmt(k.schedClosing), "", ""],
     ["أدلة ناقصة", k.evidenceMissing + " / " + k.evidenceTotal, "", k.evidenceMissing ? "bad" : "ok"],
-    ["تقارير فروع في الموعد", fmtPct(k.calOnTimePct), "", ""]
+    ["تقارير فروع في الموعد", fmtPct(k.calOnTimePct), "", ""],
+    ["بوابة الجاهزية", k.gatePass ? "تمر" : "محظورة (" + k.gateBlockers + ")", "gold", k.gatePass ? "ok" : "bad"],
+    ["مهام حرجة مكتملة", k.criticalDone + " / " + k.criticalTotal, "", ""],
+    ["جداول معتمدة", k.certCount + " / " + k.certTotal, "", ""],
+    ["تفسيرات كاملة الجودة", k.fluxComplete + " / " + k.fluxFlagged, "", ""],
+    ["بنود فوق 60 يوم / مرحلة", k.aged60 + " / " + k.carryForward, "", k.aged60 ? "bad" : "ok"]
   ];
   $("kpis").innerHTML = cards.map(c =>
     '<div class="kpi ' + c[2] + '"><div class="v ' + c[3] + '">' + esc(c[1]) +
@@ -994,13 +1230,38 @@ function render() {
       ? '<ul class="attn">' + pack.blockers.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul>"
       : "<p>✅ لا عوائق مسجلة ضمن الفلاتر الحالية.</p>");
 
-  table("tbl-tasks", ["الكود","المهمة","الفرع","المسؤول","التصنيف","الاستحقاق","الحالة","الوزن","العائق","الدليل المطلوب","تعتمد على","الخطوة التالية","التصعيد","إجراءات"],
+  $("gate-card").className = "card " + (gate.pass ? "gate-pass" : "gate-block");
+  const chainTitles = gate.graph.chain.map(id => {
+    const t = d.tasks.find(x => x.id === id);
+    return id + (t ? " " + t.title : ""); }).join(" ← ");
+  const buckets = ["0-30","31-60","61-90","فوق 90"].map(b =>
+    b + ": " + d.openItems.filter(o => o.status !== "مغلق" && L.agingBucket(o.ageDays) === b).length).join(" · ");
+  $("gate-body").innerHTML =
+    '<p style="font-size:20px;margin:4px 0">البوابة: <strong>' +
+    (gate.pass ? "✅ تمر — لا عوائق" : "⛔ محظورة — " + gate.blockers.length + " عائق") + "</strong></p>" +
+    "<p>طول المسار الحرج: <strong class=\"num\">" + gate.graph.longest + "</strong> · مهام حرجة مكتملة: " +
+    gate.criticalDone + " / " + gate.criticalTotal + "<br>سلسلة المسار الحرج: " + esc(chainTitles || "لا سلسلة بعد") + "</p>" +
+    "<p>جداول معتمدة: " + gate.certCount + " / " + gate.certTotal +
+    " · تفسيرات كاملة الجودة: " + gate.fluxComplete + " / " + gate.fluxFlagged +
+    " (جزئي " + gate.fluxPartial + "، ضعيف/مفقود " + gate.fluxWeak + ")" +
+    "<br>عمر البنود المفتوحة: " + esc(buckets) + " · مرحلة للشهر التالي: " + gate.carryForward + "</p>" +
+    (gate.blockers.length
+      ? '<h3>عوائق البوابة</h3><ul class="attn">' +
+        gate.blockers.map(b => '<li class="bad">' + esc(b) + "</li>").join("") + "</ul>"
+      : "<p>✅ لا عوائق بوابة ضمن الفلاتر الحالية.</p>");
+
+  table("tbl-tasks", ["الكود","المهمة","الفرع","المسؤول","التصنيف","الاستحقاق","الحالة","الوزن","العائق","الدليل المطلوب","تعتمد على","الخطوة التالية","التصعيد","حرجة؟/تأخر/تصعيد محسوب","اكتمال الادلة","إجراءات"],
     d.tasks.map(t => "<tr><td>" + esc(t.id) + "</td><td>" + esc(t.title) + "</td><td>" + esc(t.branch) +
       "</td><td>" + esc(t.owner) + "</td><td>" + esc(t.category) + "</td><td>" + esc(dayLabel(t.dueDay)) +
       (+t.dueDay < d.asOfDay && t.status !== "مكتملة" ? ' <span class="pill p-bad">متأخرة</span>' : "") +
       "</td><td>" + pill(t.status) + '</td><td class="num">' + esc(t.weight) + "</td><td>" + esc(t.blocker || "—") +
       "</td><td>" + esc(t.evidence) + "</td><td>" + esc(t.dependsOn || "—") + "</td><td>" +
       esc(t.nextStep || "—") + "</td><td>" + esc(t.escalation || "—") + "</td><td>" +
+      (gate.graph.perTask[t.id].critical ? '<span class="pill p-bad">حرجة</span> ' : "") +
+      esc(gate.graph.perTask[t.id].daysLate + " يوم تأخر · " + gate.graph.perTask[t.id].escalationLevel) +
+      "</td><td>" + esc(gate.graph.perTask[t.id].evidenceTotal
+        ? gate.graph.perTask[t.id].evidenceReceived + "/" + gate.graph.perTask[t.id].evidenceTotal +
+          " (" + gate.graph.perTask[t.id].evidencePct + "%)" : "لا ادلة مرتبطة") + "</td><td>" +
       rowActions("tasks", origIndex("tasks", t)) + "</td></tr>").join(""));
 
   table("tbl-calendar", ["الكود","الفرع","التقرير","الاستحقاق","الحالة","يوم التسليم","في الموعد؟","إجراءات"],
@@ -1023,7 +1284,7 @@ function render() {
         "</td><td>" + esc(dayLabel(j.dueDay)) + "</td><td>" + rowActions("journals", origIndex("journals", j)) + "</td></tr>";
     }).join(""));
 
-  table("tbl-tb", ["الحساب","النطاق","الشهر السابق","الشهر الحالي","التغير","التغير %","تنبيه","التفسير","مسؤول التفسير","موعد التفسير","حالة التفسير","إجراءات"],
+  table("tbl-tb", ["الحساب","النطاق","الشهر السابق","الشهر الحالي","التغير","التغير %","تنبيه","التفسير","مسؤول التفسير","موعد التفسير","حالة التفسير","جودة التفسير","إجراءات"],
     d.tb.map(r => {
       const chg = +r.current - +r.prior;
       const flag = L.isFlagged(+r.prior, +r.current, d.thresholdPct, d.materiality);
@@ -1035,10 +1296,11 @@ function render() {
                         : flag ? '<span class="pill p-warn">معلم ومفسر</span>' : "—") +
         "</td><td>" + esc(r.explanation || "—") + "</td><td>" + esc(r.owner || "—") + "</td><td>" +
         esc(dayLabel(r.dueDay)) + "</td><td>" + pill(r.commentStatus || "بانتظار التفسير") + "</td><td>" +
-        rowActions("tb", origIndex("tb", r)) + "</td></tr>";
+        esc(L.fluxQuality(r, chg, flag).label + (flag ? " (" + L.fluxQuality(r, chg, flag).coveragePct + "% تغطية، " + (r.nature || "غير مصنف") + ")" : "")) +
+        "</td><td>" + rowActions("tb", origIndex("tb", r)) + "</td></tr>";
     }).join(""));
 
-  table("tbl-pnl", ["البند","الفرع","الموازنة","الفعلي","التباين","التباين %","المسؤول","التفسير","الحالة","موعد التفسير","إجراءات"],
+  table("tbl-pnl", ["البند","الفرع","الموازنة","الفعلي","التباين","التباين %","المسؤول","التفسير","الحالة","موعد التفسير","جودة التفسير","إجراءات"],
     d.pnl.map(r => {
       const varr = +r.actual - +r.budget;
       const need = L.isFlagged(+r.budget, +r.actual, d.thresholdPct, d.materiality) &&
@@ -1048,25 +1310,30 @@ function render() {
         '</td><td class="num">' + fmt(varr) + '</td><td class="num">' + fmtPct(L.pctChange(+r.budget, +r.actual)) +
         "</td><td>" + esc(r.owner) + "</td><td>" + esc(r.explanation || (need ? "⚠ تفسير مطلوب" : "—")) +
         "</td><td>" + pill(r.status) + "</td><td>" + esc(dayLabel(r.dueDay)) + "</td><td>" +
-        rowActions("pnl", origIndex("pnl", r)) + "</td></tr>";
+        esc(L.fluxQuality(r, varr, L.isFlagged(+r.budget, +r.actual, d.thresholdPct, d.materiality)).label) +
+        "</td><td>" + rowActions("pnl", origIndex("pnl", r)) + "</td></tr>";
     }).join(""));
 
-  table("tbl-open", ["الكود","النوع","البيان","الفرع","المبلغ","المسؤول","الاستحقاق","الحالة","العمر (يوم)","إجراءات"],
+  table("tbl-open", ["الكود","النوع","البيان","الفرع","المبلغ","المسؤول","الاستحقاق","الحالة","العمر (يوم)","فئة العمر/التصعيد","قرار الترحيل","إجراءات"],
     d.openItems.map(o => "<tr><td>" + esc(o.id) + "</td><td>" + esc(o.type) + "</td><td>" + esc(o.description) +
       "</td><td>" + esc(o.branch) + '</td><td class="num">' + fmt(o.amount) + "</td><td>" + esc(o.owner) +
       "</td><td>" + esc(dayLabel(o.dueDay)) +
       (+o.dueDay < d.asOfDay && o.status !== "مغلق" ? ' <span class="pill p-bad">متأخر</span>' : "") +
       "</td><td>" + pill(o.status) + '</td><td class="num">' + esc(o.ageDays) + "</td><td>" +
+      esc(L.agingBucket(o.ageDays) + " · " + L.openEscalation(o, d.materiality)) + "</td><td>" +
+      esc((o.carryStatus || "غير محدد") + (o.carryReason ? " — " + o.carryReason : "")) + "</td><td>" +
       rowActions("openItems", origIndex("openItems", o)) + "</td></tr>").join(""));
 
-  table("tbl-schedules", ["الكود","النوع","الجدول","الفرع","المسؤول","افتتاحي","اضافات","قيمة شهرية","معترف به","ختامي متبق","اشهر متبقية","الحالة","الاستحقاق","إجراءات"],
+  table("tbl-schedules", ["الكود","النوع","الجدول","الفرع","المسؤول","افتتاحي","اضافات","قيمة شهرية","معترف به","ختامي متبق","اشهر متبقية","الحالة","الاستحقاق","المخاطرة","الاعتماد","إجراءات"],
     (d.schedules || []).map(s => "<tr><td>" + esc(s.id) + "</td><td>" + esc(s.type) + "</td><td>" + esc(s.name) +
       "</td><td>" + esc(s.branch) + "</td><td>" + esc(s.owner) +
       '</td><td class="num">' + fmt(s.opening) + '</td><td class="num">' + fmt(s.additions) +
       '</td><td class="num">' + fmt(s.monthlyAmount) + '</td><td class="num">' + fmt(s.recognized) +
       '</td><td class="num"><strong>' + fmt(L.scheduleClosing(s)) + '</strong></td><td class="num">' +
       L.scheduleRemainingMonths(s) + "</td><td>" + pill(s.status) + "</td><td>" + esc(dayLabel(s.dueDay)) +
-      "</td><td>" + rowActions("schedules", origIndex("schedules", s)) + "</td></tr>").join(""));
+      "</td><td>" + esc(s.riskTier || "متوسطة") + "</td><td>" +
+      esc((s.certStatus || "غير معتمد") + (s.certifier ? " — " + s.certifier : "")) + "</td><td>" +
+      rowActions("schedules", origIndex("schedules", s)) + "</td></tr>").join(""));
 
   table("tbl-evidence", ["الكود","المستند","الفرع","الحالة","المسؤول","المهمة المرتبطة","إجراءات"],
     d.evidence.map(e => "<tr><td>" + esc(e.id) + "</td><td>" + esc(e.document) + "</td><td>" + esc(e.branch) +
@@ -1377,6 +1644,15 @@ $("btn-unlock").addEventListener("click", () => {
   save(); refresh(); msg("فتح قفل شهر " + data.month + " وسجل السبب.");
 });
 
+try { const th = localStorage.getItem("month-end-tower-theme");
+  if (th) document.documentElement.dataset.theme = th;
+  else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)
+    document.documentElement.dataset.theme = "dark"; } catch (e) {}
+$("btn-theme").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("month-end-tower-theme", next); } catch (e) {}
+});
 refresh();
 }
 
