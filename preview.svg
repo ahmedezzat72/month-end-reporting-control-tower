@@ -1,25 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Month-End Reporting Control Tower preview illustration">
-  <rect width="1200" height="630" fill="#23235c"/>
-  <rect y="600" width="1200" height="30" fill="#c9a227"/>
-  <text x="1140" y="90" text-anchor="end" font-family="Tahoma, Arial, sans-serif" font-size="46" font-weight="bold" fill="#ffffff">برج متابعة تقارير نهاية الشهر</text>
-  <text x="1140" y="135" text-anchor="end" font-family="Arial, sans-serif" font-size="25" fill="#e8c95a">Month-End Reporting Control Tower</text>
-  <rect x="1000" y="155" width="140" height="38" rx="19" fill="#c9a227"/>
-  <text x="1070" y="182" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#23235c">SAMPLE</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Month-End Reporting Dashboard preview illustration">
+  <rect width="1200" height="630" fill="#123f48"/>
+  <rect y="600" width="1200" height="30" fill="#17505a"/>
+  <text x="1140" y="90" text-anchor="end" font-family="Tahoma, Arial, sans-serif" font-size="46" font-weight="bold" fill="#ffffff">لوحة متابعة تقارير نهاية الشهر</text>
+  <text x="1140" y="135" text-anchor="end" font-family="Arial, sans-serif" font-size="25" fill="#9fd8cf">Month-End Reporting Dashboard · Version 4 · 31/12/2026</text>
+  <rect x="1000" y="155" width="140" height="38" rx="19" fill="#17505a"/>
+  <text x="1070" y="182" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#ffffff">SAMPLE</text>
   <g font-family="Tahoma, Arial, sans-serif">
     <rect x="830" y="230" width="310" height="150" rx="16" fill="#ffffff"/>
-    <text x="1110" y="285" text-anchor="end" font-size="52" font-weight="bold" fill="#23235c">30.2%</text>
-    <text x="1110" y="330" text-anchor="end" font-size="24" fill="#5b5b7d">جاهزية التقارير (مرجحة)</text>
+    <text x="1110" y="285" text-anchor="end" font-size="52" font-weight="bold" fill="#123f48">30.2%</text>
+    <text x="1110" y="330" text-anchor="end" font-size="24" fill="#17505a">جاهزية التقارير حسب وزن المهام</text>
     <rect x="490" y="230" width="310" height="150" rx="16" fill="#ffffff"/>
     <text x="770" y="285" text-anchor="end" font-size="52" font-weight="bold" fill="#b3261e">2 + 2</text>
-    <text x="770" y="330" text-anchor="end" font-size="24" fill="#5b5b7d">مهام متأخرة + محظورة</text>
+    <text x="770" y="330" text-anchor="end" font-size="24" fill="#17505a">مهام متأخرة ومتوقفة بسبب عائق</text>
     <rect x="150" y="230" width="310" height="150" rx="16" fill="#ffffff"/>
-    <text x="430" y="285" text-anchor="end" font-size="52" font-weight="bold" fill="#23235c">13</text>
-    <text x="430" y="330" text-anchor="end" font-size="24" fill="#5b5b7d">عنصرًا في قائمة الانتباه</text>
+    <text x="430" y="285" text-anchor="end" font-size="52" font-weight="bold" fill="#123f48">13</text>
+    <text x="430" y="330" text-anchor="end" font-size="24" fill="#17505a">عنصرا يحتاج إلى انتباه</text>
   </g>
-  <g font-family="Tahoma, Arial, sans-serif" font-size="25" fill="#e6e4ff">
-    <text x="1140" y="450" text-anchor="end">مهام بمسؤول وموعد وعائق · تقويم تقارير الفروع · جاهزية قيود (حالة فقط)</text>
-    <text x="1140" y="495" text-anchor="end">حركة ميزان المراجعة · تباينات P&amp;L · بنود مفتوحة · أدلة ومستندات</text>
-    <text x="1140" y="540" text-anchor="end">Web + Excel · Arabic RTL · fictional SAMPLE data only</text>
+  <g font-family="Tahoma, Arial, sans-serif" font-size="25" fill="#e6f2ef">
+    <text x="1140" y="450" text-anchor="end">تقويم ايام عمل WD · يوم انجاز فعلي ومراجع · بدء شهر جديد من القائمة المتكررة</text>
+    <text x="1140" y="495" text-anchor="end">سجل تسليم حزمة باعتماد المستلم · سبب تحديد كل حركة وفرق</text>
+    <text x="1140" y="540" text-anchor="end">Web and Excel · Arabic RTL · dates DD/MM/YYYY · fictional SAMPLE data only</text>
   </g>
-  <text x="60" y="585" font-family="Arial, sans-serif" font-size="20" fill="#c9a227">Illustration — not a screenshot · Ahmed Ezzat Ahmed</text>
+  <text x="60" y="585" font-family="Arial, sans-serif" font-size="20" fill="#9fd8cf">Illustration — not a screenshot · Ahmed Ezzat Ahmed</text>
 </svg>

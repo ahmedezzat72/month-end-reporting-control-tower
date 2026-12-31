@@ -1,13 +1,15 @@
 # لوحة متابعة تقارير نهاية الشهر — Month-End Reporting Dashboard
 
-**الإصدار 3 بتاريخ 28/12/2026** — بداية فارغة للمستخدم الجديد، وبيانات SAMPLE التجريبية اختيارية وموضحة،
+**الإصدار 4 بتاريخ 31/12/2026** — بداية فارغة للمستخدم الجديد، وبيانات SAMPLE التجريبية اختيارية وموضحة،
 واستيراد وتصدير ونسخة احتياطية وإغلاق شهر، وقرار جاهزية ملف التقارير للإرسال،
 وأطول سلسلة مهام مرتبطة ببعضها، واعتماد جداول التسوية، وجودة تفسير الحركات،
-ونقل البنود المفتوحة إلى الشهر التالي. كل التواريخ بصيغة يوم/شهر/سنة.
+ونقل البنود المفتوحة إلى الشهر التالي، وتقويم ايام عمل WD مع اجازات معلنة،
+ويوم انجاز فعلي ومراجع لكل مهمة، وبدء شهر جديد من القائمة المتكررة،
+وسجل تسليم حزمة باعتماد المستلم. كل التواريخ بصيغة يوم/شهر/سنة.
 
 ![Preview](preview.svg)
 
-> **Description:** Arabic RTL month-end reporting dashboard (web and Excel): task checklist by owner, real due date and status, branch reporting calendar, journal-entry readiness list (draft, reviewed, posted status only), trial-balance movement review with flag thresholds, profit and loss variance explanation tracker, open items follow-up for accruals, prepayments and pending items, evidence and document checklist, weighted readiness score, a clear ready-to-send decision and an attention list. Dates are displayed and exported as DD/MM/YYYY. Fictional SAMPLE data only.
+> **Description:** Arabic RTL month-end reporting dashboard (web and Excel): task checklist by owner, real due date and status, branch reporting calendar, journal-entry readiness list (draft, reviewed, posted status only), trial-balance movement review with flag thresholds and flag reasons, profit and loss variance explanation tracker, open items follow-up for accruals, prepayments and pending items, evidence and document checklist, working-day WD calendar with declared holidays, actual completed day and reviewer per task, next-month rollover of recurring tasks and open items, pack delivery log with recipient acknowledgement, weighted readiness score, a clear ready-to-send decision and an attention list. Dates are displayed and exported as DD/MM/YYYY. Fictional SAMPLE data only.
 >
 > **Topics:** `month-end` `financial-reporting` `trial-balance` `variance-analysis` `checklist` `arabic` `rtl` `excel` `openpyxl` `accounting` `branch-reporting`
 >
@@ -16,8 +18,8 @@
 عرض صممه محاسب بمساعدة الذكاء الاصطناعي (accountant-designed, AI-assisted demo).
 المستخدم الجديد يبدأ بصفحة فارغة، وبيانات SAMPLE التجريبية خيالية واختيارية للعرض والتعلم فقط،
 وليست بيانات شركة حقيقية.
-بيانات المستخدم المحفوظة في المتصفح من الإصدارين الأول والثاني تحدث إلى الإصدار 3 وتحفظ ولا تستبدل،
-والنسخ الاحتياطية JSON من الإصدارين الأول والثاني تقبل وتحدث،
+بيانات المستخدم المحفوظة في المتصفح من الاصدارات السابقة تحدث إلى الإصدار 4 وتحفظ ولا تستبدل،
+والنسخ الاحتياطية JSON من الاصدارات 1 الى 3 تقبل وتحدث،
 بما فيها الحالات القديمة مثل محظورة ومرحلة ومعلق، فتتحول إلى الصياغة الواضحة الجديدة.
 
 ## حدود هذا التطبيق بصراحة
@@ -42,7 +44,7 @@
   اختر الشهر في التطبيق أولا حتى يحول التاريخ إلى موعد صحيح.
 - ملف CSV المستورد قد تكون فواصله فاصلة أو فاصلة منقوطة أو علامة جدولة،
   والأرقام تقبل الفاصلة العشرية مثل 12,50.
-- تصدير Excel تقرير منسق من 14 ورقة عمل. أول ورقة عمل اسمها **بيانات للاستيراد**
+- تصدير Excel تقرير منسق من 17 ورقة عمل. أول ورقة عمل اسمها **بيانات للاستيراد**
   وفيها كل السجلات، وهي التي يقرأها الاستيراد عند إعادة استيراد الملف نفسه،
   فتعود البيانات بالمجاميع نفسها. التواريخ في ملف Excel خلايا تاريخ حقيقية
   منسقة بصيغة dd/mm/yyyy، والأرقام أرقام وليست نصا.
@@ -93,6 +95,20 @@
   ومن 31 إلى 60، ومن 61 إلى 90، وفوق 90 يوما، ومستوى متابعة وتصعيد حسب العمر وحد الأهمية،
   وقرار بأن البند يحل هذا الشهر أو ينقل إلى الشهر التالي بسبب مكتوب إلزامي،
   ويبقى البند بعمره الأصلي ولا يبدأ عمره من صفر عند نقله.
+- **تقويم ايام العمل WD:** WD0 هو اخر يوم عمل في الشهر وWD+1 اول يوم عمل بعده،
+  مع عطلة نهاية اسبوع قابلة للضبط (الجمعة والسبت افتراضيا) وسجل اجازات معلنة بتاريخ واسم،
+  وتاريخ فعلي لكل يوم عمل ومهامه والمنجز منها وتقارير فروعه.
+  التقويم طبقة تخطيط فوق موعد الايام النسبية ولا يغير حساب التأخر.
+- **يوم انجاز فعلي ومراجع:** لكل مهمة يوم انجاز فعلي ومراجع غير المسؤول وعلامة تكرار شهري،
+  ونسبة انجاز في الموعد ومتوسط انحراف بالايام من المهام معلومة يوم الانجاز.
+- **بدء شهر جديد من القائمة المتكررة:** تنسخ المهام المتكررة فقط مصفرة الحالة،
+  وتصفر تقارير الفروع والقيود وحركة الميزان والفروق والتسليمات،
+  وترحل البنود غير المغلقة بعمر يزيد بايام الشهر المنتهي،
+  ويصبح ختامي جداول التسوية افتتاحيا لها بلا اعتماد، والادلة تعود ناقصة.
+- **سجل تسليم حزمة التقارير:** مستلم وقناة ومحتوى ويوم ارسال وحالة اعتماد المستلم ويوم الاعتماد،
+  والاعتماد لا يكون قبل الارسال، ويقارن اول تسليم معتمد بيوم هدف التسليم في الاعدادات.
+- **سبب تحديد الحركة او الفرق:** تجاوز حد النسبة والمبلغ معا، او تغير اشارة الرصيد،
+  او بداية من صفر، او تجاوز حد المبلغ الكبير وحده اذا ضبط اكبر من صفر (صفر يعني مقفول).
 - **إغلاق الشهر:** يمنع التعديل والإضافة والحذف والاستيراد وتغيير الإعدادات،
   وإعادة فتح الشهر تحتاج إلى سبب مكتوب يحفظ في سجل الإجراءات.
 - **الأدلة والمستندات:** مستلم أو ناقص أو قيد المراجعة، ومرتبطة بالمهمة صاحبة الدليل،
@@ -107,7 +123,7 @@
   وربط الأدلة بمهام موجودة.
 - **الاستيراد:** يقبل ملف Excel بصيغة xlsx أو xls وملف CSV لكل أنواع السجلات،
   وهي المهام وتقارير الفروع والقيود وحسابات ميزان المراجعة وفروق قائمة الأرباح والخسائر
-  والبنود المفتوحة والأدلة والمستندات وجداول التسوية، بعناوين عربية أو إنجليزية،
+  والبنود المفتوحة والأدلة والمستندات وجداول التسوية والاجازات وتسليمات الحزمة، بعناوين عربية أو إنجليزية،
   مع معاينة قبل إضافة أي بيانات وأخطاء مرقمة برقم الصف وتخطي الصفوف غير الصحيحة
   ورفض السجلات المكررة وغير المرتبطة بسجل موجود.
   ملف مهام قديم دون عمود نوع السجل يعمل أيضا.
@@ -147,6 +163,11 @@
   يساوي الرصيد الختامي المتبقي 295,850 جنيه، والتي تم الاعتراف بها 4 من 6.
 - درجة جاهزية ملف تقارير الشهر **39.6%**، وما يعيق الإرسال مسجل في 20 بندا
   في بيانات SAMPLE التجريبية.
+- توقيت SAMPLE: مهام مكتملة في موعدها 4 من 5 معلومة يوم الانجاز (80%)،
+  ومتوسط انحراف الانجاز +0.2 يوم، وWD0 هو 31/12/2026 وWD+1 هو 03/01/2027
+  بعطلة الجمعة والسبت واجازة 01/01/2027 المعلنة،
+  وتسليمات الحزمة 2 منها معتمدة 1 وبانتظار الاعتماد 1.
+  اجماليات SAMPLE السابقة ثابتة كما هي في الاصدار 4.
 
 ## التشغيل
 
@@ -154,11 +175,11 @@
   ويعمل دون اتصال ودون مكتبات خارجية،
   أو العرض المباشر: https://ahmedezzat72.github.io/month-end-reporting-control-tower/
 - **ملف Excel المصاحب:** شغل الأمر python3 build_workbook.py لتوليد ملف
-  month-end-reporting-control-tower.xlsx، وهو 11 ورقة عمل عربية من اليمين إلى اليسار:
-  الرئيسية أول ورقة عمل وفيها روابط داخلية وعودة إلى الرئيسية من كل ورقة عمل،
-  والإعدادات والقوائم، ومهام وتقويم الفروع، وقيود وميزان المراجعة،
-  وفروق وبنود وأدلة، وجداول التسوية، وملف تقارير الشهر وإغلاقه،
-  وقرار جاهزية ملف التقارير، ولوحة المؤشرات، وفحوص التوازن، والدليل آخر ورقة عمل.
+  month-end-reporting-control-tower.xlsx، وهو 13 ورقة عمل انجليزية بهوية كحلي وفيروزي:
+  Home أول ورقة عمل وفيها روابط داخلية وعودة إلى Home من كل ورقة عمل،
+  ثم Settings وTasks-Calendar وJournals-TB وVariance-Open-Evidence وSchedules
+  وPack-Close وGate وWorking-Calendar وDeliveries، ثم Summary بعد التفاصيل،
+  وChecks، وGuide آخر ورقة عمل. قيم الحالات في البيانات تبقى عربية كما في تطبيق الويب.
   الخلايا الصفراء للإدخال والزرقاء للمعادلات، وقوائم تحقق من القيم،
   وصفوف احتياطية لبداية شهر جديد، وإعداد طباعة A4،
   وتواريخ خلايا تاريخ حقيقية منسقة بصيغة dd/mm/yyyy،
@@ -185,8 +206,10 @@ why, which journal entries are ready for review (status tracking only,
 with no posting engine), which trial-balance movements and profit and
 loss variances still need written explanations, which accruals,
 prepayments and pending items are open, and which evidence documents
-are missing, rolled into a weighted readiness score, a clear
-ready-to-send decision and one attention list. Dates are displayed and
+are missing, rolled into a working-day WD calendar with declared
+holidays, actual completed day and reviewer per task, next-month
+rollover, pack delivery acknowledgement log, weighted readiness
+score, a clear ready-to-send decision and one attention list. Dates are displayed and
 exported as DD/MM/YYYY; import accepts DD/MM/YYYY, ISO yyyy-mm-dd,
 real Excel date cells and Excel serial numbers, with Arabic or English
 headers. Excel export dates are real date cells formatted dd/mm/yyyy
